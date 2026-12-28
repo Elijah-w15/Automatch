@@ -56,25 +56,6 @@ every question you wrote:
 
 > <sub>Real scores of real postings, for a made-up person. Company names and some details are changed for this example. The score here is the average of the last four columns, with no extra boost from level or any other source. The absolute values of the scores don't matter, but the scores relative to other jobs do: 0.8 interview odds doesn't mean you are 80% likely to receive a call.</sub>
 
-**Adjusting the scores:**
-
-- **Weight:** you can make some questions count more than others by adjusting the weight.
-- **Boosts:** give the job score a bump (you can pick how big in the config), depending on
-  if the job:
-  - is at your level
-  - is within a certain distance
-  - asks for your degree specifically
-  - is at a startup
-  - has keywords you picked
-- **Remove from search:** you can also remove jobs that have certain keywords in the job
-  title, company name or industry. Use companies, tasks, software, or anything else you
-  don't want to see.
-
-**Bridge lists (in both versions):** next to your main list you can have extra ones, each with its
-own searches and its own questions. A job to pay the bills while you look, or
-another field you would also take. Each can have its own lowest pay, maximum distance
-and resume. Add as many as you like, or none.
-
 **Countries:** you pick one of the 62 that Indeed can be searched in. LinkedIn searches
 the same country, and Built In is searched in the USA only.
 
@@ -121,9 +102,28 @@ resume for all of it:
 
 ---
 
-## Customizable features
+## Additional features
 
 Setup asks for most of this, and you can change it later.
+
+**Adjusting the scores:**
+
+- **Weight:** you can make some questions count more than others by adjusting the weight.
+- **Boosts:** give the job score a bump (you can pick how big in the config), depending on
+  if the job:
+  - is at your level
+  - is within a certain distance
+  - asks for your degree specifically
+  - is at a startup
+  - has keywords you picked
+- **Remove from search:** you can also remove jobs that have certain keywords in the job
+  title, company name or industry. Use companies, tasks, software, or anything else you
+  don't want to see.
+
+**Bridge lists (in both versions):** next to your main list you can have extra ones, each with its
+own searches and its own questions. A job to pay the bills while you look, or
+another field you would also take. Each can have its own lowest pay, maximum distance
+and resume. Add as many as you like, or none.
 
 **In both versions:**
 
