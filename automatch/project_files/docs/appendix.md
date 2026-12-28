@@ -28,7 +28,7 @@ automatch/
     │   ├── main.py                 command line + loads profile.yaml/config.yaml, runs the pipeline
     │   ├── scrape.py               scrapes job boards (via JobSpy)
     │   ├── pipeline.py             runs every job source once (shared by the terminal and the bot)
-    │   ├── score.py                embeds resume + each job for matching (strips markup; skips postings that scraped only a site menu), then the local AI judges each job vs your rubric on a granular 0-100 scale
+    │   ├── score.py                embeds resume + each job for matching (strips markup; skips postings that scraped only a site menu), then Ollama judges each job vs your rubric on a granular 0-100 scale
     │   ├── rank.py                 weighted-average ranking, threshold, writes matches.html / matches.json (one table per list)
     │   ├── history.py              keeps what every job scored, in output/job_history.db
     │   ├── lanes.py                bridge lists: title words route a job to a list with its own searches and questions
@@ -49,7 +49,7 @@ automatch/
     │   ├── company.py              what a company does and how many people work there, from its own website or page
     │   ├── shown.py                remembers which jobs already reached your list, so a repost isn't shown again
     │   ├── timing.py               the [time] lines in the run log: where a run's time went
-    │   ├── degree.py               which majors a posting's degree lines name, read from its own words (no AI), and which of them suit what you studied
+    │   ├── degree.py               which majors a posting's degree lines name, read from its own words (without Ollama), and which of them suit what you studied
     │   ├── stats.py                saves each day's whole ranking with every score's parts (output/review/ranked/), and builds the `!stats` report: your grades against what the scorer did, for changing a number by hand
     │   ├── tailor.py               builds the per-job resume by swapping the <tag> with each job's keyword
     │   ├── outreach.py             writes a Work at a Startup job's short "why I want to work here" note from config/note_template.txt; Ollama adds what the company does (Full version)

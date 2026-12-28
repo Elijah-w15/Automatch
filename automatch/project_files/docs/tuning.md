@@ -78,8 +78,8 @@ need to open these by hand. Two files hold everything:
     `auto` is +0.10 up to 50 employees and +0.05 up to 200 when you ticked "Prefer
     startups" in setup, else nothing. Bigger companies still show up, without a
     boost. The size comes from the posting or the company's LinkedIn page.
-  - `score.startup_boost`: the boost when nobody says how big the company is but the
-    AI thinks it is a startup. `auto` is +0.05 with "Prefer startups", else 0.
+  - `score.startup_boost`: the boost when nobody says how big the company is but
+    Ollama thinks it is a startup. `auto` is +0.05 with "Prefer startups", else 0.
   - `score.major_adjust`: how much a job moves for the degree it asks for. `auto`
     follows what you studied when you ticked "Prefer jobs that suit this field"
     (+0.1 for a job that names your field, nothing for one that doesn't), and
@@ -103,7 +103,7 @@ need to open these by hand. Two files hold everything:
 ## Jobs that are skipped before they are graded
 
 A job you don't want is dropped as soon as its posting says so. It takes up no room in
-`max_jobs` and no time from the AI. All of it is on the Job Search page of the setup:
+`max_jobs` and no time from Ollama. All of it is on the Job Search page of the setup:
 
 | In `profile.yaml` | What is skipped |
 |---|---|
@@ -152,7 +152,7 @@ most. It only collects: no grade ever changes a score or a setting by itself.
 ## Disqualifying conditions
 
 A question where yes = the job is not considered, for your main list or a bridge
-list. The AI has to quote the words in the posting that make it a yes, then checks
+list. Ollama has to quote the words in the posting that make it a yes, then checks
 that quote once more on its own, so "occasional weekends" doesn't count as nights.
 The run log lists every job dropped this way with its quote: look there once after
 you add a question. One plain fact works best ("Do I need a security clearance?").
@@ -295,7 +295,7 @@ term. Blank means 1000. It doesn't set how many jobs you get: `max_jobs` does.
 `max_jobs` in profile.yaml ("Max Jobs Scraped Per Run" in the setup) stops the whole
 run after that many new jobs. Blank means no limit. With a number, every search term
 gets an even share of it, bridge lists included, and what one search leaves over goes
-to the others. More jobs means more AI judging, at roughly 12 seconds each on a
+to the others. More jobs means more judging by Ollama, at roughly 12 seconds each on a
 mid-range GPU. To save time:
 
 - `score.skip_title_levels` skips main-list titles that can't reach the list.

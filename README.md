@@ -11,9 +11,9 @@ It scrapes **LinkedIn**, **Indeed**, **Built In** and **Work at a Startup** (WAA
 [JobSpy](https://github.com/speedyapply/JobSpy) for LinkedIn and Indeed. You get a ranked,
 clickable list at `output/matches.html`, and it never applies to a job for you.
 
-**What it does, in order:** scrape jobs → a local AI scores each one against a
-rubric you define (your questions, your 0-to-1 examples) → rank → open the
-results in your browser.
+**What it does, in order:** scrape jobs → Ollama scores each one against a rubric
+you define (your questions, your 0-to-1 examples) → rank → open the results in
+your browser.
 
 ## One download, two versions
 
@@ -131,7 +131,7 @@ resume for all of it:
 - Windows, or Linux with `apt` (Ubuntu and similar). It isn't made for Mac.
 - Best with an NVIDIA graphics card with 8 GB or more: with a good one, 100 jobs take
   about 15 minutes. It works without one too, but then 100 jobs can take 2 hours or more.
-- Disk space for one AI model (5 to 20 GB), plus Docker and Ollama.
+- Disk space for Docker, Ollama and one Ollama model (5 to 20 GB).
 - On Windows, a free Docker account.
 
 ## Get started
@@ -141,12 +141,12 @@ resume for all of it:
 > Do **not** run it from a cloud-synced folder (OneDrive, Google Drive,
 > Dropbox). Move the downloaded zip to a normal local folder (your Desktop, or
 > `C:\automatch` on Windows, `~/automatch` on Linux), unzip it there, and run
-> everything from that folder. Cloud sync fights with Docker, the multi-GB AI
-> models, and automatch's file locks, and will hang setup or corrupt `output/`.
+> everything from that folder. Cloud sync fights with Docker, the multi-GB
+> Ollama models, and automatch's file locks, and will hang setup or corrupt `output/`.
 
 To start, open the file for your OS. It installs what it needs, then opens the
-setup wizard in a window, which walks you through the rest (Docker, Ollama, the
-AI model, your search, your questions) and installs only what you click. It finds your
+setup wizard in a window, which walks you through the rest (Docker, Ollama and its
+model, your search, your questions) and installs only what you click. It finds your
 graphics card and picks the model that fits it:
 
 ![The setup page on a new computer: Docker and Ollama each with an Install button, the graphics card it found, and the model that fits it](automatch/project_files/docs/images/setup-computer.png)
@@ -170,7 +170,7 @@ graphics card and picks the model that fits it:
 > 2. Click Install next to Docker. It brings WSL along, which usually needs one
 >    restart: the wizard tells you when. Restart your computer, then open
 >    `WINDOWS_START_HERE.cmd` again to go on where you were.
-> 3. The wizard installs Ollama, downloads your AI models (several GB, no
+> 3. The wizard installs Ollama, downloads its models (several GB, no
 >    reboot), scores your first batch of jobs, and opens the results. From here
 >    there are no more restarts.
 >
@@ -182,7 +182,7 @@ graphics card and picks the model that fits it:
 >    **log out of your computer and back in once** (the Linux version of the
 >    Windows reboot). Already in the `docker` group? It just keeps going.
 > 2. Open `LINUX_START_HERE.sh` again to finish: it installs Ollama, downloads
->    your AI models (several GB), scores your first batch of jobs, and opens the
+>    its models (several GB), scores your first batch of jobs, and opens the
 >    results.
 >
 > WSL is **not** installed by the start file; on Windows, Docker Desktop pulls it
@@ -212,10 +212,10 @@ your computer:
   - Linux: `docker.io` plus the `docker-compose` plugin (via apt). You're added
     to the `docker` group so Docker works without `sudo`; log out of your
     computer and back in once for that to take effect.
-- Ollama, to run the local AI on your machine. Windows: winget (`Ollama.Ollama`).
+- Ollama, to score the jobs on your machine. Windows: winget (`Ollama.Ollama`).
   Linux: the official script (`ollama.com/install.sh`).
 
-AI models, downloaded by Ollama (several GB, one time): `nomic-embed-text` for
+The Ollama models (several GB, one time): `nomic-embed-text` for
 match similarity, plus one scoring model you choose: `llama3.1:8b` (~4.9 GB),
 `mistral-nemo` (~7 GB), `qwen2.5:14b` (~9 GB), or `qwen2.5:32b` (~20 GB). Only
 the one you pick is downloaded.
@@ -259,7 +259,7 @@ the full command list. `!now` tells you how far along a run is and about how lon
 - It opens each employer's own website, to read what the company does.
 - In Discord mode, your job list and tailored resumes, to your own Discord chat.
 
-Your resume is only read by the AI on your computer, and your address never
+Your resume is only read by Ollama, on your computer, and your address never
 leaves it.
 
 ## More to read
