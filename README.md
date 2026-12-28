@@ -21,7 +21,7 @@ switch later by opening the setup again.
 | Price | **free** | **free** |
 | Your best jobs, ranked | opens in your browser | sent to your Discord |
 | Your own questions | ✓ | ✓ |
-| Bridge lists, like jobs to pay the bills | on the same page | sent to your Discord |
+| Bridge lists, like jobs to pay the bills | ✓ | ✓ |
 | A resume for each job, with a skill it asks for | | ✓ |
 | Each resume as Word and PDF | | ✓ |
 | Discord account | not needed | needed, free |
