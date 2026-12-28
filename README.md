@@ -44,19 +44,21 @@ job's screener scans for, and you confirm only the ones you actually have. Send 
 
 **The setup.** You write what makes a job good for you, and every job is scored on it.
 Interview odds is there from the start. The rest can be anything you can describe, like
-whether a job would keep an ADHD brain interested, or keep you off the phone:
+whether a job would keep an ADHD brain interested, or how calm a normal day would be:
 
 ![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
 
 **The result.** Your best matches, ranked, each with a link to apply and a column for
-every question you wrote. This one is a made-up example, where the score is the average
-of the last four columns. In yours you can make a question count more, and boosts you
-set, like for your level, are added to it. A dash means the posting didn't say:
+every question you wrote. These are real scores of real postings, for a made-up person.
+Company names are changed, long titles are shorter, and missing salaries and levels are
+filled in; in yours, a dash means the posting didn't say. The score here is the average
+of the last four columns. You can make a question count more, and boosts you set, like
+for your level, are added to it:
 
-![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and no phone calls](automatch/project_files/docs/images/job-list.png)
+![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
 
 **The Discord bot, if you want it.** It sends you the list, then asks which skills you
-have and builds a resume for each job (the same made-up example, redrawn):
+have and builds a resume for each job (the same example, redrawn):
 
 ![The bot's messages: the top 15 jobs, then a question about the first one with a button for each skill](automatch/project_files/docs/images/discord-bot.png)
 
