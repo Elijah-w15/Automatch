@@ -10,9 +10,18 @@ resume.
 **What it does, in order:** scrapes jobs from **LinkedIn**, **Indeed**, **Built In** and
 **Work at a Startup** (WAAS), using [JobSpy](https://github.com/speedyapply/JobSpy) for
 LinkedIn and Indeed → Ollama scores each one against a rubric you define (your questions,
-your 0-to-1 examples) → ranks them → opens the results (`output/matches.html`) in your
-browser with links to the applications, saving you time by giving you the best postings
-that match your preferences. It does not automatically apply for you.
+your 0-to-1 examples) → ranks them → opens the results in your browser, or sends them
+through the Discord bot if you choose the Full setup.
+
+- **The browser page** (`output/matches.html`) lists your top jobs and links to each job
+  application, with its scores, salary, level and location.
+- **The Discord bot** lets you customize a resume for each job. During the evaluation,
+  Ollama searches the job description for skills they are seeking in a candidate that
+  aren't on your resume yet. The bot then asks you in Discord if you have them. You can
+  then pick one, and it's added to that job's resume.
+
+This saves you time by giving you the best postings that match your preferences. It does
+not automatically apply for you.
 
 ## One download, two versions
 
