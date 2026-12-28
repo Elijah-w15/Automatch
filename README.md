@@ -26,6 +26,8 @@ not automatically apply for you.
 <details>
 <summary><b>Countries:</b> Automatch is available in 62 countries, due to its dependencies on Indeed and LinkedIn, and that's what they support. <ins>See all 62 countries</ins></summary>
 
+<br>
+
 USA, Canada, UK, Argentina, Australia, Austria, Bahrain, Belgium, Brazil, Chile, China,
 Colombia, Costa Rica, Czech Republic, Denmark, Ecuador, Egypt, Finland, France, Germany,
 Greece, Hong Kong, Hungary, India, Indonesia, Ireland, Israel, Italy, Japan, Kuwait,
