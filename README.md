@@ -176,6 +176,9 @@ graphics card and picks the model that fits it:
 
 ![The setup page on a new computer: Docker and Ollama each with an Install button, the graphics card it found, and the model that fits it](automatch/project_files/docs/images/setup-computer.png)
 
+At the end you can optionally add a desktop app that opens the terminal and launches
+Automatch for you once it's set up.
+
 - Windows: double-click `WINDOWS_START_HERE.cmd`. It checks for Python and
   installs it (via winget) if missing, then starts the wizard.
 - Linux: right-click `LINUX_START_HERE.sh` and pick "Run as a Program" (or run
