@@ -20,7 +20,8 @@ switch later by opening the setup again.
 |---|:---:|:---:|
 | Price | **free** | **free** |
 | Your best jobs, ranked | opens in your browser | sent to your Discord |
-| Your own questions and bridge lists | ✓ | ✓ |
+| Your own questions | ✓ | ✓ |
+| Bridge lists, like jobs to pay the bills | on the same page | sent to your Discord |
 | A resume for each job, with a skill it asks for | | ✓ |
 | Each resume as Word and PDF | | ✓ |
 | Discord account | not needed | needed, free |
@@ -50,7 +51,7 @@ for your level, are added to it:
 
 ![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
 
-**Bridge lists:** next to your main list you can have extra ones, each with its
+**Bridge lists (in both versions):** next to your main list you can have extra ones, each with its
 own searches and its own questions. A job to pay the bills while you look, or
 another field you would also take. Each can have its own lowest pay, maximum distance
 and resume. Add as many as you like, or none.
