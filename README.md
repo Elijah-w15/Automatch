@@ -23,8 +23,8 @@ through the Discord bot if you choose the Full setup.
 This saves you time by giving you the best postings that match your preferences. It does
 not automatically apply for you.
 
-**Countries:** you pick one of the 62 that Indeed can be searched in. LinkedIn searches
-the same country, and Built In is searched in the USA only.
+**Countries:** Automatch is available in 62 countries, due to its dependencies on Indeed
+and LinkedIn, and that's what they support.
 
 <details>
 <summary>See all 62 countries</summary>
@@ -36,6 +36,8 @@ Luxembourg, Malaysia, Mexico, Morocco, Netherlands, New Zealand, Nigeria, Norway
 Pakistan, Panama, Peru, Philippines, Poland, Portugal, Qatar, Romania, Saudi Arabia,
 Singapore, South Africa, South Korea, Spain, Sweden, Switzerland, Taiwan, Thailand,
 Turkey, Ukraine, United Arab Emirates, Uruguay, Venezuela, Vietnam
+
+Built In is searched in the USA only.
 
 </details>
 
