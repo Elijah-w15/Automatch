@@ -1,11 +1,14 @@
 # Automatch
 
-A fully local job-matching tool. It scrapes **LinkedIn**, **Indeed**, **Built In** and
-**Work at a Startup** (WAAS), using [JobSpy](https://github.com/speedyapply/JobSpy) for
-LinkedIn and Indeed. AI **on your own machine** scores every posting against your resume
-and your priorities, and you get a ranked, clickable list at `output/matches.html`.
-Your resume and your answers stay on your machine. It needs no API keys, and it never
-applies to a job for you.
+Automatch is software that scrapes and grades large amounts of job descriptions, based on
+metrics you define. It uses a program called [Ollama](https://ollama.com), which lets your
+computer run an AI locally on your GPU/CPU, so it needs no API key. That keeps your data
+safe: everything is read and graded on your own computer, never by an AI company, and you
+get to choose which companies receive your resume.
+
+It scrapes **LinkedIn**, **Indeed**, **Built In** and **Work at a Startup** (WAAS), using
+[JobSpy](https://github.com/speedyapply/JobSpy) for LinkedIn and Indeed. You get a ranked,
+clickable list at `output/matches.html`, and it never applies to a job for you.
 
 **What it does, in order:** scrape jobs → a local AI scores each one against a
 rubric you define (your questions, your 0-to-1 examples) → rank → open the
