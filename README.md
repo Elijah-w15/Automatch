@@ -54,7 +54,7 @@ every question you wrote:
 
 ![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
 
-> <sub>Real scores of real postings, for a made-up person. Company names and some details are changed for this example. The score here is the average of the last four columns.</sub>
+> <sub>Real scores of real postings, for a made-up person. Company names and some details are changed for this example. The score here is the average of the last four columns, with no extra boost from level or any other source.</sub>
 
 **Adjusting the scores:**
 
