@@ -12,7 +12,7 @@ resume.
 LinkedIn and Indeed → Ollama scores each one against a rubric you define (your questions,
 your 0-to-1 examples) → ranks them → opens the results (`output/matches.html`) in your
 browser with links to the applications, saving you time by giving you the best postings
-that match your preferences. It never applies to a job for you.
+that match your preferences. It does not automatically apply for you.
 
 ## One download, two versions
 
