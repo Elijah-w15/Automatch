@@ -59,7 +59,8 @@ every question you wrote:
 **Adjusting the scores:**
 
 - **Weight:** you can make some questions count more than others by adjusting the weight.
-- **Boosts:** give the job score a bump (you pick how big), depending on if the job:
+- **Boosts:** give the job score a bump (you can pick how big in the config), depending on
+  if the job:
   - is at your level
   - is within a certain distance
   - asks for your degree specifically
