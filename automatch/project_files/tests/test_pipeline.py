@@ -425,6 +425,16 @@ for title in ("Senior Mechanic", "Mechanic I"):
 check("LinkedIn pages of senior jobs are not downloaded", fetched == [False, True])
 
 
+for city, land, asked in (("Denver, CO", "USA", "Denver, CO"), ("Denver, CO", None, "Denver, CO"),
+                          ("Valencia", "Spain", "Valencia, Spain"),
+                          ("Birmingham", "UK", "Birmingham, United Kingdom"),
+                          ("London, England", "UK", "London, England"),
+                          ("Valencia, spain", "Spain", "Valencia, spain"),
+                          ("Singapore", "Singapore", "Singapore"), ("", "France", "France")):
+    got = linkedin.Pager({"location": city, "country_indeed": land}, 24, set()).kw["location"]
+    check(f"LinkedIn is asked for {asked!r} ({city!r}, {land})", got == asked)
+
+
 def pages_read(total, known=0, **kw):
     """How many of `total` results a search reads when the first `known` are old."""
     pager = linkedin.Pager({}, 24, {f"u{i}" for i in range(known)}, above)

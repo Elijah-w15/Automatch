@@ -22,7 +22,7 @@ another field you would also take. Each can have its own lowest pay, maximum dis
 and resume. Add as many as you like, or none.
 
 **Countries:** you pick one of the 62 that Indeed can be searched in. LinkedIn searches
-the city you type, and Built In is searched in the USA only.
+the same country, and Built In is searched in the USA only.
 
 <details>
 <summary>See all 62 countries</summary>

@@ -27,7 +27,7 @@ import jobspy
 import pandas as pd
 from jobspy.linkedin import LinkedIn
 
-from .. import timing
+from .. import profile, timing
 
 PAGE_SIZE = 10          # what LinkedIn's guest search returns per request
 MAX_OFFSET = 1000       # it stops serving results past here
@@ -66,6 +66,16 @@ class _ErrorWatch(logging.Handler):
         self.message = record.getMessage()
 
 
+def place(location, country) -> str:
+    """Where to search. Outside the USA the country goes along: there is a Valencia
+    in Spain and one in Venezuela. In the USA the state already says it."""
+    location, country = str(location or "").strip(), profile.country(country or "") or "USA"
+    if country == "USA" or profile.country(location.rsplit(",", 1)[-1]) == country:
+        return location                     # or it was typed with the city
+    name = "United Kingdom" if country == "UK" else country
+    return f"{location}, {name}" if location else name
+
+
 class Pager:
     """One run's LinkedIn state. `blocked` stays set for the rest of the run:
     the other boards carry on, and anything not saved is retried next run."""
@@ -76,7 +86,7 @@ class Pager:
         _known = seen                    # the live set: new urls count at once
         _detail_delay = float(scfg.get("linkedin_detail_delay_seconds") or 0)
         self.kw = {"site_name": ["linkedin"],
-                   "location": scfg.get("location", ""),
+                   "location": place(scfg.get("location"), scfg.get("country_indeed")),
                    "distance": scfg.get("radius_miles", 25),
                    "hours_old": hours_old,
                    "results_wanted": PAGE_SIZE,
