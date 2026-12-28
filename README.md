@@ -50,15 +50,24 @@ Interview odds is there from the start. The rest can be anything you can describ
 ![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
 
 **The result.** Your best matches, ranked, each with a link to apply and a column for
-every question you wrote. The score here is the average of the last four columns. You can
-make some questions count more than others by adjusting their weight. In the live program
-there is also a boost feature that gives a job's score a bump, depending on if it is at
-your level, is close to you, asks for your degree, is at a startup, or has words you
-picked. You choose which boosts to use and how big each one is.
+every question you wrote:
 
 ![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
 
-> <sub>These are real scores of real postings, for a made-up person. Company names are changed, long titles are shorter, and missing salaries and levels are filled in; in yours, a dash means the posting didn't say.</sub>
+> <sub>These are real scores of real postings, for a made-up person. Company names are changed, long titles are shorter, and missing salaries and levels are filled in; in yours, a dash means the posting didn't say. The score here is the average of the last four columns.</sub>
+
+**Adjusting the scores:**
+
+- **Weight:** you can make some questions count more than others by adjusting the weight.
+- **Boosts:** give the job score a bump (you pick how big), depending on if the job:
+  - is at your level
+  - is within a certain distance
+  - asks for your degree specifically
+  - is at a startup
+  - has keywords you picked
+- **Remove from search:** you can also remove jobs that have certain keywords in the job
+  title, company name or industry. Use companies, tasks, software, or anything else you
+  don't want to see.
 
 **Bridge lists (in both versions):** next to your main list you can have extra ones, each with its
 own searches and its own questions. A job to pay the bills while you look, or
