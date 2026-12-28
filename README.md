@@ -78,7 +78,8 @@ every question you wrote:
 ## Full version
 
 Everything in Simple, plus a Discord bot that builds your resumes. You make the bot
-yourself, for free, and the setup walks you through it.
+yourself, for free, and the setup wizard walks you through it on first launch and makes
+sure it works before you continue setup.
 
 **The Discord bot.** Send it `!match` to start a run. It sends you the list, then offers
 skills each job asks for that aren't on your resume. You pick one you really have, and it
