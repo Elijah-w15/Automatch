@@ -1,26 +1,74 @@
 # ====== YOUR JOB SEARCH: fill this in once, then run ======
 # The ONLY file you need to edit. (System internals live in config.yaml.)
 
+# your first name: Ollama uses it when it reasons about what your day to
+# day would look like. Blank = "the user".
+name:
+
+studied:                     # your major: what your degree was in, not its level,
+                             # like Mechanical Engineering. Blank = none
+prefer_my_field: false       # true = a posting that lists your degree moves up.
+                             # One that doesn't is never penalized for it.
+                             # (`boosts:` in config.yaml has the numbers for this
+                             # and everything else below that moves a job)
+avoid_degrees: []            # degrees that sound like yours but are very different
+                             # work, like [Civil Engineering] for Mechanical
+                             # Engineering. A job that only asks for one of them
+                             # moves down
+
 search_terms:                # job titles you're hunting for
   - "job title 1"
   - "job title 2"
 
 location: "New York, NY"     # <-- YOUR city here
+country: USA                 # where Indeed searches: USA, Canada, UK, ...
 radius_miles: 25
-max_listing_age_hours: 24    # ignore postings older than this
-max_jobs: 250                # stop each run after this many NEW jobs
-                             # (boards often run out sooner; that's fine;
-                             # use a smaller number if runs take too long)
+home:                        # your address, for the USA: its ZIP code tells how
+                             # far away a job is. It never leaves this computer
+distance_boost: false        # true = closer jobs move up and farther ones move
+                             # down, by how much of radius_miles they are away
+distance_steps: [25, 50, 75] # where the first three of its four parts end, in
+                             # percent of radius_miles. Farther than radius_miles
+                             # is discarded
+max_listing_age_hours: 24    # skip posts older than this
+max_jobs:                    # max jobs scraped per run (new ones only).
+                             # Blank = no limit. If your computer takes too
+                             # long, lower it to scrape fewer jobs
+max_per_company: 2           # how many jobs from the same company a list can
+                             # show. Blank = no limit
 
-# Experience level. Three options:
-#   "default"  rewards entry/mid jobs, sinks executive ones
-#   "entry"    show ONLY entry-level jobs
-#   "senior"   show ONLY senior jobs
-level: default
+# The level of role you are targeting, by the years of experience they ask for.
+# Jobs at that level move up the list, and each level away from it counts a
+# little less:
+#   entry    0 to 1 year
+#   level 1  2 years
+#   level 2  3 to 4 years
+#   level 3  5 years
+#   level 4  6 to 9 years
+#   senior   10 years or more
+level: entry
+hide_far_levels: false       # true = only show jobs at most one level from
+                             # your target (and ones that state no level)
+entry_only: false            # true = for fresh grads (level: entry): grade only
+                             # jobs asking for 2 years or less, so a run is much
+                             # shorter. Jobs that state no level are kept
+include_internships: false   # true = with entry_only: internships too
 
-# Yearly pay floor: drops jobs that LIST pay below this; postings with no
-# listed pay are kept. 60000, "60,000" and $60k all work. Blank = no filter.
+# Lowest pay you would take, in the currency of the country above.
+# A year: 60000, "60,000" or 60k. An hour: 27/hr.
+# Drops jobs that LIST less; jobs that list no pay are kept. Blank = no minimum.
 salary_min: 60000
+salary_only: false           # true = hide jobs paid by the hour or by commission
+                             # only. Jobs that don't say how they pay are kept
+
+prefer_startups: false       # true = jobs at companies of up to 50, and up to
+                             # 200, people move up. Bigger ones still show up,
+                             # without a boost
+
+# A job with one of these words in its title or description moves up. Each further
+# word counts half as much as the one before.
+# Example: [spanish, forklift, security clearance, 401k, health insurance, python, hybrid]
+boost_words: []
 
 # Walk away from job types OR specific companies: a job is dropped if any
 # of these words appear in its TITLE, COMPANY NAME, or COMPANY INDUSTRY.
@@ -32,14 +80,23 @@ exclude: []
 
 # Minimum weighted-average score a job needs to appear in matches.html.
 # 0 = show everything, ranked. Change it and the next run re-ranks
-# instantly (no AI calls).
+# instantly (no Ollama calls).
 threshold: 0
+
+# How many jobs your main list shows each run; the Discord bot builds a
+# resume for each. The wild card and bridge lists come on top of it.
+top_n: 15
 
 # WILD CARD: one extra pick per run (the W slot): the job best
 # matching this description, even if it scored below your top matches.
 # Blank = off. Example: a job with a high match to my skills but asking
 # for more experience than I have
 wildcard:
+
+# DISQUALIFYING CONDITIONS: a question where yes = the job is not considered.
+# Each one is asked about every job of your main list, so a run takes longer.
+# avoid:
+#   nights: Will I be working nights?
 
 # ====== YOUR SCORING METRICS ======
 # Each block becomes a 0-1 metric the local LLM judges every job on, scored
@@ -51,12 +108,12 @@ vectors:
     weight: 1.0 # how much this metric matters (all 1.0 = even weight)
     question: "How stable is the paycheck from this job?" # what the model scores on
     anchors:    # what each level looks like, for the model to base scores on
-      0.0: "start your own business"
-      0.2: "work on commission"
-      0.4: "work hourly for a contractor"
-      0.6: "stable hourly job"
-      0.8: "full time salary job at a stable established company"
-      1.0: "government salary job, near guaranteed"
+      0.0: "working for myself, finding my own clients, nothing guaranteed"
+      0.2: "commission only"
+      0.4: "contract or temporary work, like hourly through a staffing agency"
+      0.6: "a steady hourly job, or a salaried job at a less established company (10 years or newer, or its age is not stated)"
+      0.8: "a salaried job at an established company (stated to be in business for over 10 years)"
+      1.0: "any government job (city, county, state or federal), hourly and part time ones too"
 
   autonomy:
     weight: 1.0
@@ -79,3 +136,39 @@ vectors:
       0.6: "regularly touches new technologies and methods"
       0.8: "constant learning, new problems most weeks"
       1.0: "frontier work where learning IS the job"
+
+# ====== OPTIONAL: BRIDGE LISTS ======
+# Extra lists, ranked apart from your main one: a job to pay the bills while
+# you look, or a second field you would also take. Each has its own searches
+# and its own questions. A job goes to a list when its TITLE has one of the
+# list's search_terms or tag_words. Add as many as you like, named what you like.
+# lanes:
+#   kitchen:
+#     search_terms: [Line Cook, Prep Cook]
+#     tag_words: auto          # auto = the main word of each title: cook. Or your
+#                              # own words: [cook, chef, kitchen]
+#     top_n: 10                # how many jobs it shows, on top of the main list
+#     builder: false           # true = a resume for each job (Discord bot)
+#     tag: Food Safety         # or one skill where your resume says <tag>, for
+#                              # all of these jobs. Leave it out for your usual one
+#     salary_min: 15/hr        # or a year: 30000
+#     labels: [healthcare]     # shows health coverage: yes, no or not listed
+#     level: any               # every level, no nudge
+#     startup_boost: 0
+#     cosine_weight: 0         # not compared with your resume
+#     boards: jobspy           # Indeed and LinkedIn only
+#     avoid:                   # a yes from Ollama drops the job from this list
+#       nights: Will I be working nights?
+#     vectors:
+#       hire_speed:
+#         weight: 1
+#         question: How fast would I likely be hired and start?
+#         anchors:
+#           0.0: long formal process, start dates months out
+#           1.0: urgently hiring, immediate start
+#       pay:
+#         weight: 1
+#         question: How well does it pay for where it is?
+#         anchors:
+#           0.0: minimum wage
+#           1.0: top pay for this kind of work

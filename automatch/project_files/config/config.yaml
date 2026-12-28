@@ -1,59 +1,343 @@
-# automatch: system internals (models, weights, scraper plumbing).
-# Job targeting lives in profile.yaml, which overrides the matching
-# fields below.
+# automatch: the machinery (models, weights, scraper settings).
+# Your job search lives in profile.yaml, which the setup wizard writes and
+# which overrides the matching fields below. Nothing in here has to be touched
+# for automatch to work. This folder is read live: a change applies on the
+# next run, with no rebuild and no bot restart.
+
+bot:                           # FULL VERSION: the Discord resume builder
+  reply_timeout_seconds: 600   # how long a "do you have this skill?" question
+                               # waits for your click before it gives up. The
+                               # run stops there and `!build` picks it back up,
+                               # so raise this if you answer in bursts.
 
 scrape:
+  # The two boards JobSpy can still read. Google, ZipRecruiter and Glassdoor
+  # block plain scrapers now and return nothing, so they are left out. Each run
+  # prints how many postings every board returned and warns about a board that
+  # returned none, so a board going dark cannot pass unnoticed.
   sites: [indeed, linkedin]
   search_terms:                # fallback defaults; profile.yaml overrides
     - "Financial Analyst"
   location: "New York, NY"
   radius_miles: 20
   hours_old: 72                # widen for testing, tighten for daily use
-  max_jobs: 250                # new-jobs-per-run cap (CLI -r overrides per-term)
+  max_jobs:                    # new jobs per run, counted across EVERY source.
+                               # Blank = no limit. profile.yaml sets it
+  results_per_term:            # most results each board may return for one
+                               # search term (CLI -r overrides). Blank = 1000.
+                               # How many jobs are kept is max_jobs, not this
   linkedin_fetch_description: true
+  linkedin_page_delay_seconds: 3      # wait 3 to 7s between LinkedIn result pages
+  linkedin_detail_delay_seconds: 0.5  # wait before downloading each new posting
+  linkedin_block_wait_seconds: 60     # after a failed request, wait, then try once more
   request_delay_seconds: 3
-  country_indeed: "USA"
+  country_indeed: "USA"        # the country Indeed searches. profile.yaml
+                               # `country:` overrides (USA, Canada, UK, ...)
+
+# Built In (builtin.com): tech and startup jobs in the United States. Searches
+# the SAME search terms as every other board, one pass per term. It skips
+# itself when your profile's country is not the USA.
+builtin:
+  enabled: true
+  site: "builtin.com"
+  state: auto                   # auto = the state your profile's location names
+                                # ("Philadelphia, PA" -> Pennsylvania). A state
+                                # name pins it. Blank = the whole country.
+  country: "USA"
+  # Built In's own experience filter, sent to their server, deciding which jobs
+  # come back at all. [] = every level (your profile's `level` then ranks them
+  # like any other board's). To fetch less, name the ones you want:
+  # internship, entry-level, junior, mid-level, senior, expert-leader.
+  experience: []
+  days_since_updated: auto      # auto = the narrowest of their date filters
+                                # (1, 3, 7 or 30 days) that covers your
+                                # listing-age window. Or one of those numbers.
+  page_size: 25                 # their hard ceiling; 30+ returns an empty page
+  max_pages: 40                 # safety stop; a search ends on its first
+                                # empty page well before this normally
+  all_locations: true           # keeps multi-location and remote roles in
+  request_delay_seconds: 3      # be polite: Built In throttles bursts (HTTP
+                                # 429) and the block then lasts a while. The
+                                # scraper backs off and stops cleanly, and the
+                                # jobs it missed are retried next run. Raise
+                                # this if you see 429s.
+
+# Work at a Startup (workatastartup.com, Y Combinator's job board). It needs a
+# login, so it is OFF until you have set one up: your saved login lives in
+# config/sessions.env, which get_cookies.py fills from your browser.
+waas:
+  enabled: false
+  request_delay_seconds: 1      # wait between requests, to be polite
+
+# HOW MUCH EACH PREFERENCE MOVES A JOB. Scores run 0 to 1; a minus moves a job down
+# and 0 switches one off. Each only counts when you picked it in setup. The Config
+# page of the setup window (`!config` in Discord) changes these for you, and a table
+# of your own under `score:` below wins over them.
+boosts:
+  target_level: 0.1               # a job at the level you are targeting
+  each_level_away: -0.05          # taken off for every level away from it
+  internships_included: 0.05      # internships, with "Include internships"
+  internships_not_included: -0.15 # ...and without it
+  distance_closest: 0.1           # "Distance boost": the four parts of the miles
+  distance_second: 0.05           # you would go, from near to far
+  distance_third: 0.0
+  distance_farthest: -0.05
+  your_degree: 0.1                # a posting that lists your degree
+  avoided_degree: -0.1            # one that only asks for a degree you avoid
+  up_to_50_people: 0.1            # "Prefer startups", by the size of the company
+  up_to_200_people: 0.05
+  size_unknown_startup: 0.05      # nobody says how big, but Ollama calls it one
+  boost_word: 0.1                 # the first of your boost words in a posting; each
+                                  # further one counts half as much as the last
+  lower_word: -0.1                # one of your "words that lower a score" in the title
 
 score:
-  cosine_weight: 1.0           # how much the resume<->description embedding match
-                               # counts. note: cosine spans ~0.55-0.80 in practice
-                               # (narrower than your 0-1 vectors), so raise this if
-                               # you want resume-match to steer the ranking harder
+  cosine_weight: 1.0           # how much the resume<->description match counts,
+                               # beside your own questions (each has a weight in
+                               # profile.yaml). The match spans about 0.55-0.80
+                               # in practice, narrower than your 0-1 questions.
   threshold: 0.0               # drop matches scoring below this (0 = keep all)
-  top_n: 25                    # how many rows in matches.html
-  max_per_company: 2           # cap roles shown per company (best-scoring kept);
-                               # stops one employer flooding the list. 0 = no cap
-  hide_shown: true             # cross-day dedupe: hide postings already shown in an
-                               # earlier day's top list, so the same jobs don't headline
-                               # the list for the whole hours_old window. Re-ranking the
-                               # SAME day is unaffected (only earlier days suppress).
-                               # false = every match every day, like before.
-  # Experience-level preference (judge classifies every job as
-  # entry / mid / senior / executive). Applied at RANK time; change these
-  # and re-run `rank-only` for instant re-ranking, no model calls.
+  top_n: 25                    # how many rows in matches.html. `top_n` in
+                               # profile.yaml, which setup asks for, wins
+  max_per_company: 2           # most roles shown per company (best-scoring kept);
+                               # stops one employer flooding the list. 0 = no cap.
+                               # `max_per_company` in profile.yaml, which setup
+                               # asks for, wins
+  hide_shown: true             # hide postings already shown in an earlier day's
+                               # top list, so the same jobs don't headline it all
+                               # week. Re-ranking the SAME day is unaffected.
+  shown_memory_days: 45        # how long a job stays hidden once it reached your
+                               # apply list, including a repost under a new url.
+                               # Those jobs also skip the AI, so runs get faster.
+  history_days: 0              # how long the record of old scores is kept
+                               # (output/job_history.db). 0 = forever. Only for
+                               # looking up what a job scored back then: which
+                               # jobs show up is shown_memory_days, above.
+
+  include_postdocs: false      # postdoctoral positions need a PhD, so they are
+                               # skipped before grading. true = keep them. They
+                               # are kept anyway when one of your job titles
+                               # says postdoc
+
+  # LEVELS. Each job's level comes from its TITLE and the YEARS its description
+  # asks for, whichever is higher. No AI involved, so every label can be traced
+  # to the words that produced it:
+  #   intern   Intern / Co-op titles
+  #   entry    Associate / Junior / New Grad titles, or 0-1 years
+  #   level 1  "I" / "1" / "Early Career" titles, or 2 years
+  #   level 2  "II" / "2" / "Mid Level" titles, or 3-4 years
+  #   level 3  "III" / "3" / "Experienced" titles, or 5 years
+  #   level 4  "IV", Senior / Lead / Manager / Architect titles, or 6-9 years
+  #   staff+   Staff / Principal / Director / VP titles, or 10+ years
+  #   unstated the posting gives neither
+  # To change those words or year cutoffs, uncomment and edit. Each level you
+  # name replaces that level's built-in list.
+  # level_title_words:
+  #   level 1: [early career, early careers, rotational]
+  # level_max_years:
+  #   entry: 1
+  #   level 1: 2
+  #   level 2: 4
+  #   level 3: 5
+  #   level 4: 9
   #
-  # HARD mode: uncomment level_filter to keep ONLY these levels and drop
-  # everything else entirely:
-  # level_filter: [entry, mid]
+  # What a level does to a job's place in the list (scores run 0 to 1). auto =
+  # follow the `level` you picked in profile.yaml, with the numbers in `boosts:`
+  # above. As they come, for a level 2 person:
+  #   level 2 +0.10 | level 1 and 3 +0.05 | entry and level 4 0 | staff+ -0.05
+  # Internships get -0.15, jobs that state no level 0. Applied when ranking, so a
+  # change re-ranks at once with no AI calls.
+  level_adjust: auto
+  # To set the numbers yourself, replace that line with your own:
+  # level_adjust:
+  #   entry: 0.1
+  #   level 1: 0.05
+  #   staff+: -0.15
   #
-  # SOFT mode (default when level_filter is unset): reward reachable levels,
-  # punish out-of-reach ones; nothing is excluded, just re-ranked:
-  level_adjust:
-    entry: 0.1
-    mid: 0.1
-    senior: 0.0                # neutral: no reachable-bonus, but no penalty either
-    executive: -0.15           # staff/principal/director: bigger stretch, not ruled out
+  # To keep ONLY certain levels, name them here (or set `hide_far_levels: true`
+  # in profile.yaml for yours and one either way):
+  # level_filter: [entry, level 1, level 2, unstated]
+
+  # DISTANCE FROM HOME, on every list. Needs your ZIP code (`home:` in
+  # profile.yaml). auto = follow `distance_boost` in your profile: the four numbers
+  # in `boosts:` for the parts of your radius_miles set in `distance_steps` (quarters
+  # to start with). Anything farther is discarded, also without the boost.
+  # Remote jobs and postings naming no city are kept and get 0.
+  distance_adjust: auto
+  # To set the numbers yourself, replace that line with rows of [under this many
+  # miles, nudge]; the last row catches everything farther, and nothing is
+  # discarded for its distance:
+  # distance_adjust:
+  #   - [15, 0.0]
+  #   - [30, -0.05]
+  #   - [999, -0.1]
+
+  # TITLE WORDS that nudge the score (whole words, any capitals). If a title
+  # matches several, the biggest boost and the biggest penalty each count once.
+  # A job with a title pushed down here is never picked as the wild card.
+  # Example, for someone without a PhD:
+  # title_adjust:
+  #   postdoc: -0.3
+  #   professor: -0.3
+  title_adjust: {}
+
+  # MAJORS. The majors named in a posting's degree lines ("Bachelor's in
+  # Mechanical or Electrical Engineering") are read from its own words, no AI,
+  # and can nudge the score. auto = follow `studied` and `prefer_my_field` in your
+  # profile: `your_degree` in `boosts:` for a job that names your field, and nothing
+  # for one that doesn't. Your own table wins:
+  #   mine: true   your own major. If the posting names it, this number is used
+  #                whatever else it lists.
+  #   avoid: true  one you want to stay away from (`avoid_degrees` in your profile;
+  #                `avoided_degree` in `boosts:`). It counts unless your own major, or one close to it, is
+  #                named as well (which is which: core/degree.py).
+  #   otherwise    the MILDEST number among the majors named.
+  #   none named   no nudge.
+  # Example, for a mechanical engineer:
+  # major_adjust:
+  #   mechanical: {adjust: 0.05, mine: true, words: [mechanical]}
+  #   electrical: {adjust: -0.08, words: [electrical, electronics]}
+  #   civil:      {adjust: -0.12, words: [civil, structural engineering]}
+  major_adjust: auto
+
+  # POSTING WORDS: the same kind of table for a word ANYWHERE in a posting
+  # (title or description). The biggest counts in full, each further one half as
+  # much as the one before. Setup asks for the words that count `boost_word` in
+  # `boosts:` (`boost_words` in your profile): +0.10 for one, +0.15 for two, never
+  # over +0.20, as it comes. A number here wins.
+  # Example:
+  # posting_adjust:
+  #   remote first: 0.05
+  posting_adjust: {}
+
+  # SMALL COMPANIES. How much a job moves for the number of people who work there,
+  # read from the posting or the company's LinkedIn page. auto = with
+  # `prefer_startups: true` in your profile, the numbers in `boosts:`; else nothing.
+  # Your own rows win: [up to this many employees, boost], smallest first.
+  # size_boost:
+  #   - [50, 0.1]
+  #   - [200, 0.05]
+  size_boost: auto
+  # Where nobody says how big a company is, the AI's guess counts: it flags each
+  # job as a startup or not (a rocket in matches.html). Above 0, those also pass
+  # the threshold whatever they scored. auto = `size_unknown_startup` in `boosts:`
+  # with prefer_startups, else 0.
+  startup_boost: auto
+
+  # Title levels the AI should not spend time judging on the main list, because
+  # your level nudges would bury them anyway. Example: [staff+]. [] judges
+  # everything.
+  skip_title_levels: []
+
+  # A bridge list with no resume builder and no startup boost never uses the
+  # AI's startup or resume-keyword answers, so it is not asked for them.
+  trim_side_list_questions: true
+
+  build_top_n: 10              # FULL VERSION: how many of the ranked matches the
+                               # Discord resume builder walks you through.
+                               # `top_n` in profile.yaml wins over this too.
+
+  max_keyword_candidates: 3    # FULL VERSION: how many NEW skill suggestions the AI
+                               # gives per job, and so how many buttons you get.
+                               # Above 4 they wrap onto a second row in Discord.
+
+  max_tag_chars: 25            # FULL VERSION: the longest skill allowed into the
+                               # <tag> slot of your resume's skills line, spaces
+                               # included. It depends on YOUR resume: type normal
+                               # words in place of <tag> until the line breaks,
+                               # and count the characters that fit before it did.
 
 models:                        # served by ollama; OLLAMA_HOST env var overrides host
   host: "http://localhost:11434"
   embed: "nomic-embed-text"
-  # judge options (tier, approx VRAM):
-  #   llama3.1:8b  = light    (CPU-only or ~6GB VRAM)
-  #   mistral-nemo = balanced (~8GB VRAM)
-  #   qwen2.5:14b  = sharp    (~12GB VRAM)
-  #   qwen2.5:32b  = max      (24GB+ VRAM)
-  # Switching via `python3 edit.py` (scoring settings) or the bot `!model 1-4`
-  # downloads the chosen model first. Hand-editing this line does NOT download:
-  # if the model is not pulled, scoring fails per job with an
-  # `ollama pull <model>` hint, so run `ollama pull <model>` first.
+  # judge options (tier, approx graphics memory):
+  #   llama3.1:8b  = light    (no graphics card, or about 6GB)
+  #   mistral-nemo = balanced (about 8GB)
+  #   qwen2.5:14b  = sharp    (about 12GB)
+  #   qwen2.5:32b  = max      (24GB or more)
+  # The setup wizard, `python3 edit.py` and the bot's `!model` download the
+  # model you pick. Editing this line by hand does NOT download it: run
+  # `ollama pull <model>` first.
   judge: "qwen2.5:14b"
+
+  timeout_seconds: 600         # how long ollama may work on ONE job before it
+                               # is given up on. A job that times out is tried
+                               # again next run. Raise this for a bigger model
+                               # or when scoring without a graphics card.
+
+  judge_context: 8192          # the judge's working memory, in tokens. The
+                               # SAME for every job on purpose: ollama reloads
+                               # the whole model whenever this number changes.
+                               # A posting too long for it gets the next size up
+                               # (4096 at a time), so nothing is ever cut off.
+                               # On a 12GB card 8192 keeps the sharp model fully
+                               # on the card; larger spills onto the processor
+                               # and runs about half as fast. Every run prints
+                               # "N% on the GPU". 0 = sized to each job.
+
+  # The models the bot's `!model <n>` offers, in order. Add one you have pulled
+  # or drop one you never use.
+  tiers:
+    - "llama3.1:8b"
+    - "mistral-nemo"
+    - "qwen2.5:14b"
+    - "qwen2.5:32b"
+
+company_context:               # a short background on each job's employer, for
+  enabled: true                # the AI: the same title means different work at
+  max_chars: 1500              # different companies. Looked up once per company
+  delay_seconds: 3             # and kept in output/companies.json.
+  keep_days: 180               # how long a company's background is reused
+  retry_days: 30               # how long "nothing found" stands before retrying
+
+review:                        # FULL VERSION: your own grade on each job, in Discord.
+                               # Great / OK / Bad under every resume, and a
+                               # "Done applying" button (or `!rate`) that walks
+                               # you through whatever is still ungraded. Graded
+                               # jobs are kept for good with their posting text
+                               # in output/review/, so `!stats` can show how
+                               # the scorer did against what you think. Setup
+                               # turns it on when you tick it there; how to use
+                               # the grades is in docs/tuning.md.
+  enabled: false
+  lower_sample: 5              # jobs from just BELOW your apply list, shown for
+                               # grading only. Without them your grades could
+                               # show a bad job ranked high but never a great
+                               # one ranked low. 0 = grade the apply list only.
+  lower_pick: next             # next = the ranks right under your apply list.
+                               # spread = one from each band of the whole
+                               # ranking, rank hidden.
+  lists: []                    # other lists graded in the same sitting, by
+                               # name, e.g. [kitchen]. [] = the main list only.
+  backlog_days: 7              # `!rate all` goes back this many days
+  best_picks: 3                # the closing "which were the best" question: how
+                               # many you may pick. 0 = don't ask
+  reasons:                     # asked after an OK or a Bad. Button text: the
+                               # short name it is counted under in `!stats`.
+                               # Edit the text freely. At most 9.
+    Wrong field: field
+    Too senior / missing req: seniority
+    Location: distance
+    Weak mission: mission
+    Pay: pay
+    Other: other
+
+stats:                         # `!stats` in Discord: your grades against what
+                               # the scorer did. Nothing here changes a ranking.
+  days: 14                     # how far back plain `!stats` looks
+  distance_bands: [5, 10, 15, 20, 25]   # miles: the groups in its distance table
+
+note:                          # FULL VERSION: a short application note for boards
+                               # whose form asks "why do you want to work here".
+                               # Filled from config/note_template.txt with the
+                               # company and role, posted as a copyable block
+                               # and saved as note.txt beside the resume.
+  enabled: true
+  what_they_do: true           # one sentence on what the company does, where the
+                               # note says <WHAT THEY DO>: the only part Ollama
+                               # writes, from the company's own description. false,
+                               # or nothing known = that sentence is left out
+  sites: [workatastartup]      # only boards whose form asks the question
+  clearance_line: ""           # a sentence added when a posting asks for a
+                               # security clearance. Blank = nothing is said on
+                               # your behalf. Write your own if you want one.

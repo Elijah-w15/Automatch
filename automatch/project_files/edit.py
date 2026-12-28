@@ -4,10 +4,14 @@
     python3 edit.py
 
   1) scoring metrics    (add / remove / edit / replace, incl. weights)
-  2) scoring settings   (threshold, wildcard, judge model)
+  2) scoring settings   (how many jobs, threshold, wildcard, judge model)
   3) job search         (titles, location, radius, filters)
-  4) Discord login      (token / public key / user id)
+  4) Discord login      (token / user id)
   5) resume             (tagged resume + matching/embedding resume)
+  6) bridge lists       (add / change / remove an extra list)
+  7) config             (job sites, how long jobs stay hidden ...)
+
+Prefer a window? python3 start.py --setup opens the setup with your answers in it.
 
 Edits config/profile.yaml, config/resume*.txt and .env IN PLACE, keeping
 everything you don't touch. The bot hot-reloads profile.yaml each !scrape, so
@@ -15,13 +19,13 @@ metric/search edits need NO restart; a Discord-login change DOES need a restart.
 """
 import os
 import re
-import shutil
 import sys
-import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import setup            # noqa: E402  shared wizard + helpers (stdlib + yaml only)
+from core.text import clean_text, strip_contact  # noqa: E402
+from core import profile  # noqa: E402
+import setup            # noqa: E402  shared wizard + helpers (stdlib only)
 import edit_metrics     # noqa: E402  the metrics editor
 
 CONFIG_DIR = setup.HERE / "config"
@@ -61,39 +65,6 @@ def yn_more(question: str, more_text: str, default=None) -> bool:
         print("  please answer y, n, or !more")
 
 
-# ===== strip preview: a faithful MIRROR of core/score.py (which can't be
-# imported here -- it pulls in jobspy, a Docker-only dep). Keep in sync. =====
-_CONTACT = re.compile(
-    r"[\w.+-]+@[\w-]+\.[\w.]+"
-    r"|(?:https?://|www\.)\S+"
-    r"|\b(?:github|linkedin)\.com/\S+"
-    r"|(?:\+?\d{1,3}[-. ]*)?\(?\d{3}\)?[-. ]*\d{3}[-. ]*\d{4}"
-    r"|•", re.I)
-
-
-def _clean_text(s: str) -> str:
-    s = "".join(c for c in s if unicodedata.category(c) != "Cf")
-    return re.sub(r"\s+", " ", s).strip()
-
-
-def _strip_contact(text: str) -> str:
-    lines = text.splitlines()
-    while lines and not lines[0].strip():
-        lines.pop(0)
-    name = ""
-    if lines and 0 < len(lines[0].split()) <= 5:
-        name = lines[0].strip()
-        lines = lines[1:]
-    body = "\n".join(lines)
-    if name:
-        body = re.sub(re.escape(name), " ", body, flags=re.I)
-        for w in name.split():
-            if len(w) >= 3:
-                body = re.sub(rf"(?i)(?<![a-z']){re.escape(w)}(?![a-z'])",
-                              " ", body)
-    return _CONTACT.sub(" ", body)
-
-
 # ====================================================== 2) JOB SEARCH ========
 _METRICS_MARKER = "# ====== YOUR SCORING METRICS"
 
@@ -113,6 +84,21 @@ def _set_scalar(lines: list, key: str, value) -> None:
             lines.insert(i + 1, "")
             return
     lines.append(f"{key}: {value}")
+
+
+def _set_avoid(lines: list, text: str) -> None:
+    """Replace the main list's disqualifying questions."""
+    for i, l in enumerate(lines):
+        if re.match(r"^avoid\s*:", l):
+            j = i + 1
+            while j < len(lines) and re.match(r"^\s+\S", lines[j]):
+                j += 1
+            del lines[i:j]
+            break
+    new = profile.avoid_lines(text, "", "your main list")
+    at = next((i for i, l in enumerate(lines)
+               if l.strip().startswith(_METRICS_MARKER)), len(lines))
+    lines[at:at] = new + [""] * bool(new)
 
 
 def _set_list(lines: list, key: str, items: list) -> None:
@@ -137,28 +123,55 @@ def _set_list(lines: list, key: str, items: list) -> None:
 
 def edit_search() -> None:
     s = setup.step_search()        # reuse the wizard (prints its own header)
-    lines = setup.PROFILE.read_text().split("\n")
+    setup.step_startup_site(s["prefer_startups"])
+    lines = setup.PROFILE.read_text(encoding="utf-8").split("\n")
+    _set_scalar(lines, "name", setup.yv(s["name"]) if s["name"] else "")
+    _set_scalar(lines, "studied", setup.yv(s["studied"]) if s["studied"] else "")
+    for key in ("prefer_my_field", "prefer_startups"):
+        _set_scalar(lines, key, str(s[key]).lower())
+    _set_list(lines, "avoid_degrees", s["avoid_degrees"])
+    _set_list(lines, "boost_words", s["boost_words"])
+    _set_list(lines, "lower_words", s["lower_words"])
+    for key, answer, all_ in (("workplaces", "places", profile.PLACES),
+                              ("job_types", "job_types", profile.JOB_TYPES)):
+        _set_scalar(lines, key, f"[{', '.join(s[answer] or all_)}]")
+    _set_scalar(lines, "skip_senior", str(s["skip_senior"]).lower())
     _set_list(lines, "search_terms", s["terms"])
+    _set_scalar(lines, "country", setup.yv(s["country"]))
+    _set_scalar(lines, "home", setup.yv(s["home"]) if s["home"] else "")
     _set_scalar(lines, "location", setup.yv(s["loc"]))
     _set_scalar(lines, "radius_miles", s["radius"])
+    _set_scalar(lines, "distance_boost", str(s["distance_boost"]).lower())
+    _set_scalar(lines, "distance_steps", s["distance_steps"])
     _set_scalar(lines, "max_listing_age_hours", s["age"])
     _set_scalar(lines, "max_jobs", s["cap"])
+    _set_scalar(lines, "max_per_company", s["per_company"])
     _set_scalar(lines, "level", s["level"])
+    _set_scalar(lines, "hide_far_levels", str(s["near"]).lower())
+    _set_scalar(lines, "entry_only", str(s["entry_only"]).lower())
+    _set_scalar(lines, "include_internships", str(s["interns"]).lower())
+    _set_scalar(lines, "salary_only", str(s["salary_only"]).lower())
     _set_scalar(lines, "salary_min", s["salary"])
     _set_list(lines, "exclude", s["excludes"])
-    setup.PROFILE.write_text("\n".join(lines))
+    setup.PROFILE.write_text("\n".join(lines), encoding="utf-8")
     print("\n  job search updated. applies on your next !scrape (no restart).")
 
 
 # ============================================ 2b) THRESHOLD & WILDCARD =======
 def edit_scoring() -> None:
-    import yaml
-    lines = setup.PROFILE.read_text().split("\n")
-    data = yaml.safe_load("\n".join(lines)) or {}
-    print("\n  ==== match threshold & wildcard " + "=" * 33)
+    lines = setup.PROFILE.read_text(encoding="utf-8").split("\n")
+    data = profile.answers("\n".join(lines))
+    print("\n  ==== list size, threshold, wildcard & more " + "=" * 22)
     print(f"  current threshold: {data.get('threshold', 0)}   (min average score "
           "0-1 a job needs; 0 = show all)")
     print(f"  current wildcard:  {data.get('wildcard') or '(off)'}")
+    print(f"  jobs shown a run:  {data.get('top_n') or profile.SHOW}")
+    n = input("\n  how many jobs to show each run (blank = keep): ").strip()
+    if n and profile.how_many(n):
+        _set_scalar(lines, "top_n", profile.how_many(n))
+        print(f"  now {profile.how_many(n)}.")
+    elif n:
+        print("  not a whole number; unchanged.")
     th = input("\n  new threshold 0-1 (blank = keep): ").strip()
     if th:
         try:
@@ -169,6 +182,14 @@ def edit_scoring() -> None:
                 print("  must be between 0 and 1; threshold unchanged.")
         except ValueError:
             print("  not a number; threshold unchanged.")
+    print("\n  disqualifying conditions: a question where yes = the job is not")
+    print("  considered. separated by ; if you have more than one (example: Will I be")
+    print("  working nights?)")
+    print(f"  current: {data['avoid'] or '(none)'}")
+    av = input("  new ones (blank = keep, 'off' = none): ").strip()
+    if av:
+        _set_avoid(lines, "" if av.lower() == "off" else av)
+        print("  saved.")
     print("\n  the wildcard is one extra pick per run: the job that best matches")
     print("  a description you define, even if it scores below your top matches.")
     wc = input("  new wildcard description (blank = keep, 'off' = disable): ").strip()
@@ -178,9 +199,9 @@ def edit_scoring() -> None:
     elif wc:
         _set_scalar(lines, "wildcard", setup.yv(wc))
         print("  wildcard updated.")
-    setup.PROFILE.write_text("\n".join(lines))
+    setup.PROFILE.write_text("\n".join(lines), encoding="utf-8")
     print("\n  saved. applies on your next !scrape (threshold re-ranks instantly;")
-    print("  a wildcard change re-scores).")
+    print("  a wildcard or disqualifying change re-scores).")
 
 
 # ============================================ 2c) SCORING MODEL ==============
@@ -202,8 +223,8 @@ def edit_model() -> None:
 def edit_scoring_settings() -> None:
     while True:
         print("\n  scoring settings:")
-        print("   1) match threshold & wildcard")
-        print("   2) judge model (which local AI scores jobs)")
+        print("   1) list size, threshold, disqualifying conditions & wildcard")
+        print("   2) judge model (which Ollama model scores jobs)")
         print("   3) back")
         c = input("  pick 1-3: ").strip().lower()
         if c in ("1", "threshold", "wildcard"):
@@ -220,7 +241,7 @@ def edit_scoring_settings() -> None:
 def _read_env() -> dict:
     out = {}
     if setup.ENV.exists():
-        for line in setup.ENV.read_text().splitlines():
+        for line in setup.ENV.read_text(encoding="utf-8").splitlines():
             if "=" in line and not line.lstrip().startswith("#"):
                 k, _, v = line.partition("=")
                 out[k.strip()] = v.strip()
@@ -237,14 +258,13 @@ def edit_discord() -> None:
         return v or cur.get(key, "")
 
     print("\n  ==== Discord login (.env) " + "=" * 39)
-    print("  blank keeps the current value. find these in the Discord developer")
-    print("  portal -> your app -> Bot (token) / General Information (public key).")
+    print("  blank keeps the current value. the token is in the Discord developer")
+    print("  portal -> your app -> Bot.")
     token = keep("bot TOKEN (private)", "DISCORD_BOT_TOKEN", secret=True)
-    pub = keep("PUBLIC key", "DISCORD_PUBLIC_KEY")
     uid = keep("your USER ID", "DISCORD_USER_ID")
     cid = keep("channel ID (blank if you DM the bot directly)",
                "DISCORD_CHANNEL_ID")
-    setup._write_env({"DISCORD_BOT_TOKEN": token, "DISCORD_PUBLIC_KEY": pub,
+    setup._write_env({"DISCORD_BOT_TOKEN": token,
                       "DISCORD_USER_ID": uid, "DISCORD_CHANNEL_ID": cid})
     print("\n  saved to .env. RESTART the bot (run `automatch` again) so it logs")
     print("  in with the new credentials -- this one does NOT hot-reload.")
@@ -299,13 +319,10 @@ def _upload_tagged() -> bool:
                            default=True):
                 return False
             continue
-        setup.RESUME_TEMPLATE.write_text(text)
-        setup.RESUME.write_text(setup._strip_tag(text))
-        docx_keep = CONFIG_DIR / "resume_template.docx"
-        if src.suffix.lower() == ".docx" and src.resolve() != docx_keep.resolve():
-            docx_keep.unlink(missing_ok=True)
-            shutil.copy(src, docx_keep)
-        (CONFIG_DIR / "approvedskills.txt").touch(exist_ok=True)
+        bad = setup.save_resume(src, True)
+        if bad:
+            print(f"  {bad}")
+            continue
         print(f"  {TAG} recognized. saved.")
         return True
 
@@ -319,7 +336,7 @@ def _upload_plain(dest: Path, kind: str) -> bool:
             print(f"  {src.suffix} won't work; use .txt or .docx")
             continue
         try:
-            dest.write_text(setup._read_resume(src))
+            dest.write_text(setup._read_resume(src), encoding="utf-8")
         except Exception:
             print("  couldn't read that file. is it a normal .docx or .txt?")
             continue
@@ -329,7 +346,7 @@ def _upload_plain(dest: Path, kind: str) -> bool:
 def _embed_preview() -> str:
     if not setup.RESUME.exists():
         return ""
-    stripped = _clean_text(_strip_contact(setup.RESUME.read_text()))
+    stripped = clean_text(strip_contact(setup.RESUME.read_text(encoding="utf-8")))
     shown = stripped[:600] + (" ..." if len(stripped) > 600 else "")
     return ("\n  --- your resume AUTO-STRIPPED (what gets embedded today) ---\n  "
             + shown + "\n  "
@@ -382,7 +399,147 @@ def edit_resume() -> None:
             print("  please answer a, c, or !more")
 
 
+# ====================================================== 6) BRIDGE LISTS ======
+def edit_bridges() -> None:
+    while True:
+        text = setup.PROFILE.read_text(encoding="utf-8")
+        a = profile.answers(text)
+        lists, where = a["bridges"], profile.country(a["country"]) or "USA"
+
+        def save():
+            profile.save(setup.PROFILE, profile.replace_lanes(text, lists))
+            print("  (saved to config/profile.yaml; applies on your next run)")
+        print("\n  ==== bridge lists " + "=" * 47)
+        for i, b in enumerate(lists, 1):
+            print(f"   {i}) {b['name']}: {', '.join(b['terms'])}")
+        if not lists:
+            print("   (none yet)")
+        c = input("\n  a = add a list, a number = change that one, "
+                  "enter = back: ").strip().lower()
+        if c in ("", "q", "back", "b"):
+            return
+        if c in ("a", "add"):
+            lists.append(setup.collect_bridge({b["name"] for b in lists}, where,
+                                              a["metrics"], a["terms"],
+                                              setup.RESUME_TEMPLATE.exists(),
+                                              a["radius"] if a["home"] else 0))
+            save()
+            continue
+        if not c.isdigit() or not 1 <= int(c) <= len(lists):
+            print("  type a, a number from the list, or press enter.")
+            continue
+        b = lists[int(c) - 1]
+        print(f"\n  '{b['name']}':  1) its questions   2) job titles   "
+              "3) pay floor   4) remove it\n   5) how many jobs it shows (now "
+              f"{b['top_n']})   6) a custom resume for each job "
+              f"(now {'on' if b['builder'] else 'off'}; needs the Discord bot)\n"
+              f"   7) the one skill on this list's resume (now {b['tag'] or 'none'})")
+        what = input("  pick 1-7 (enter = back): ").strip()
+        b["changed"] = True
+        if what == "1":
+            def keep(metrics):
+                b["metrics"] = metrics
+                save()
+            edit_metrics.edit_loop(b["metrics"], keep)
+        elif what == "2":
+            terms = setup._listify(input(
+                f"  job titles (now: {', '.join(b['terms'])}; blank = keep): "))
+            b["terms"] = terms or b["terms"]
+            save()
+        elif what == "3":
+            try:
+                pay = profile.read_pay(input(
+                    f"  lowest pay in {profile.currency(where)} (now: "
+                    f"{b['salary'] or 'no minimum'}; blank = no minimum): "), None, where)
+            except profile.PayProblem as e:
+                print(f"  {e} nothing changed.")
+                continue
+            b["salary"] = profile.pay_setting(pay)
+            save()
+        elif what == "5":
+            n = profile.how_many(input("  how many (a number, or all): "), every=True)
+            if not n:
+                print("  not a whole number; nothing changed.")
+                continue
+            b["top_n"] = n
+            save()
+        elif what == "6":
+            b["builder"] = not b["builder"]
+            print(f"  now {'on' if b['builder'] else 'off'}.")
+            save()
+        elif what == "7":
+            b["tag"] = setup.ask_tag()
+            save()
+        elif what == "4" and setup.ask_yn(f"  remove '{b['name']}'?", "n"):
+            lists.remove(b)
+            save()
+
+
 # ============================================================ menu ===========
+def edit_config() -> None:
+    """The settings the setup window has on its Config page."""
+    c = setup.read_config()
+    print("\n  ==== config " + "=" * 53)
+    print("  blank keeps the current value.")
+    names = [k for k, _ in setup.BOARDS]
+    while True:
+        v = input(f"  job sites to search, comma separated, from {', '.join(names)} "
+                  f"(currently {', '.join(c['sites']) or 'none'}): ").strip().lower()
+        picked = [x.strip() for x in v.split(",") if x.strip()]
+        if all(x in names for x in picked):
+            break
+        print(f"  only these: {', '.join(names)}")
+    if picked:
+        c["sites"] = [k for k in names if k in picked]
+    for key, what, least, most in (
+            ("match", "weight of your resume's cosine similarity (how alike your resume and "
+             "a job\n  description are), 1 = the same as a question with weight 1, 0 = not "
+             "used", 0, 10),
+            ("days", "days a job you were shown stays hidden, 0 = not hidden", 0, 999),
+            ("wait", "minutes the bot waits for your answer", 1, 999),
+            ("skills", "skills to suggest per job", 1, 10),
+            ("limit", "skill length limit: the longest skill, spaces included, that fits "
+             "your\n  resume's skills line without starting a new one", 5, 80)):
+        while True:
+            v = input(f"  {what} (currently {c[key]}): ").strip()
+            if not v:
+                break
+            try:
+                n = float(v)
+            except ValueError:
+                n = -1
+            if least <= n <= most and (key == "match" or n == int(n)):
+                c[key] = f"{n:g}" if key == "match" else int(n)
+                break
+            print(f"  a {'' if key == 'match' else 'whole '}number from {least} to {most}")
+    for key, what in (
+            ("postdocs", "include postdoctoral positions? they need a PhD"),
+            ("note", "write a short note for each Work at a Startup job? (the wording is\n"
+                     "  in config/note_template.txt)"),
+            ("note_company", "...and let Ollama say in it what the company does?")):
+        if key != "note_company" or c["note"]:
+            c[key] = setup.ask_yn(f"\n  {what}", "y" if c[key] else "n")
+    c["boosts"] = dict(c["boosts"])
+    if setup.ask_yn("\n  change the boost values, how much each preference moves a job's "
+                    "score?", "n"):
+        print("  a job's score runs from 0 to 1. when a line is true for a job, its number\n"
+              "  is added to that score.")
+        mine = profile.answers(setup.PROFILE.read_text(encoding="utf-8"))
+        for group, lists, about, on, rows in setup.boost_rows(mine, c["boosts"]):
+            print(f"\n  {group} ({lists.lower()}): {about if on else setup.BOOST_OFF}")
+            for key, says in rows:
+                while True:
+                    v = input(f"  {says} (currently "
+                              f"{profile.score_change(c['boosts'][key])}): ").strip()
+                    n = setup.read_boost(v) if v else c["boosts"][key]
+                    if n is not None:
+                        c["boosts"][key] = n
+                        break
+                    print("  a number from -1 to 1, like 0.1")
+    setup.write_config(c)
+    print("  saved. `!tag` in Discord shows and removes your stored skills.")
+
+
 def main() -> None:
     if not setup.PROFILE.exists():
         print("  no config/profile.yaml yet. run setup first:  python3 setup.py")
@@ -394,12 +551,15 @@ def main() -> None:
     while True:
         print("\n  what do you want to change?")
         print("   1) scoring metrics    (add / remove / edit / replace, incl. weights)")
-        print("   2) scoring settings   (threshold, wildcard, judge model)")
+        print("   2) scoring settings   (how many jobs, threshold, wildcard, "
+              "judge model)")
         print("   3) job search         (titles, location, radius, filters)")
-        print("   4) Discord login      (token / public key / user id)")
+        print("   4) Discord login      (token / user id)")
         print("   5) resume             (tagged resume + matching resume)")
-        print("   6) quit")
-        choice = input("\n  pick 1-6: ").strip().lower()
+        print("   6) bridge lists       (add / change / remove an extra list)")
+        print("   7) config             (job sites, how long jobs stay hidden ...)")
+        print("   8) quit")
+        choice = input("\n  pick 1-8: ").strip().lower()
         if choice in ("1", "metrics"):
             edit_metrics.run_editor()
         elif choice in ("2", "scoring", "threshold", "wildcard", "model"):
@@ -410,10 +570,14 @@ def main() -> None:
             edit_discord()
         elif choice in ("5", "resume"):
             edit_resume()
-        elif choice in ("6", "q", "quit", "exit", ""):
+        elif choice in ("6", "bridge", "lists"):
+            edit_bridges()
+        elif choice in ("7", "config"):
+            edit_config()
+        elif choice in ("8", "q", "quit", "exit", ""):
             break
         else:
-            print("  pick a number 1-6.")
+            print("  pick a number 1-8.")
     print("\n  done.")
 
 

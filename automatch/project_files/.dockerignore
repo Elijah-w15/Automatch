@@ -1,0 +1,14 @@
+# Keeps these out of the Docker image. config/ and output/ are mounted when
+# the app runs, so they stay on your disk and never get baked in; .env, .git/
+# and caches are left out to keep the build small.
+output/
+config/
+.git/
+__pycache__/
+*.pyc
+.venv/
+.env
+.browser/
+tests/
+docs/
+icons/

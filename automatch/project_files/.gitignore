@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Your Discord token and ids (written by the setup wizard)
+.env
+
+# Everything a run produces
+/output/
+
+# Your own search, resume and skills: these never belong in a repository
+/config/profile.yaml
+/config/resume.txt
+/config/resume_embed.txt
+/config/resume_template.docx
+/config/resume_template.txt
+/config/approvedskills.txt
+/config/approvedskills_*.txt
+/config/*.bak*
+
+# Saved logins for the job sites that need one. Live credentials.
+/config/sessions.env
+/config/*.env*
+/config/*.cookies
+/config/*.local
+# automatch's own browser profile (get_cookies.py): holds a live login
+/.browser/
+# an unfinished setup, kept so it can go on where it stopped
+/config/setup_draft.*

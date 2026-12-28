@@ -1,5 +1,7 @@
-# Base image runtime dependencies.
-python-jobspy
-pandas          # used directly in scrape.py, not pulled in transitively
-pyyaml
-requests
+# Base image runtime dependencies. Locked to the versions automatch was tested with,
+# so a new release of one of them can't break a fresh install.
+python-jobspy==1.1.82   # core/sources/linkedin.py relies on its internals; recheck before upgrading
+pandas==2.3.3           # used directly in scrape.py, not pulled in transitively
+beautifulsoup4==4.15.0  # used directly in sources/builtin.py; jobspy also pulls it
+pyyaml==6.0.3
+requests==2.34.2

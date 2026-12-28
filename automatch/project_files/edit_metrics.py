@@ -14,17 +14,15 @@ Only the `vectors:` block of profile.yaml is rewritten; every other setting
 Changes take effect on the next `!scrape` / run.
 """
 import os
-import re
 import sys
-
-import yaml
 
 # import setup.py from the same folder for the shared metric wizard + helpers
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import setup  # noqa: E402  (collect_metric, collect_metrics, ask_yn, yv, PROFILE)
+import setup  # noqa: E402  (collect_metric, collect_metrics, ask_yn, PROFILE)
+from core import profile  # noqa: E402
 
 ANCHOR_STEPS = setup.ANCHOR_STEPS
-MARKER = "# ====== YOUR SCORING METRICS ======"
+MARKER = profile.METRICS_MARKER
 
 
 def _norm_step(k) -> str:
@@ -33,11 +31,6 @@ def _norm_step(k) -> str:
         return f"{float(k):.1f}"
     except (ValueError, TypeError):
         return str(k)
-
-
-def _clean_name(raw: str) -> str:
-    """Same rule setup.py uses for metric names: lower, spaces -> _, a-z0-9_."""
-    return re.sub(r"[^a-z0-9_]", "", raw.lower().replace(" ", "_"))
 
 
 def _split_profile(lines: list):
@@ -69,13 +62,13 @@ def _split_profile(lines: list):
 def read_profile():
     """Return (head_lines, tail_lines, metrics) or (None, None, None).
     metrics is a list of {name, weight, question, anchors{step: text}}."""
-    text = setup.PROFILE.read_text()
+    text = setup.PROFILE.read_text(encoding="utf-8")
     head, tail = _split_profile(text.split("\n"))
     if head is None:
         print("\n  couldn't find a 'vectors:' section in config/profile.yaml.")
         print("  it may be hand-edited; re-run `python3 setup.py` to rebuild it.")
         return None, None, None
-    data = yaml.safe_load(text) or {}
+    data = profile.parse(text)
     metrics = []
     for name, body in (data.get("vectors") or {}).items():
         body = body or {}
@@ -91,21 +84,8 @@ def read_profile():
 def write_metrics(head_lines: list, tail_lines: list, metrics: list) -> None:
     """Rewrite ONLY the vectors block; keep head and tail (every other setting,
     in its original place, plus weights) verbatim."""
-    block = [MARKER,
-             "# question = what the AI answers; anchors = YOUR examples of",
-             "# each score. weight: edit the number to make a metric count",
-             "# more or less (1 = normal, 0.5 = half, 2 = double).",
-             "vectors:"]
-    for m in metrics:
-        block += [f"  {m['name']}:",
-                  f"    weight: {m['weight']}",
-                  f"    question: {setup.yv(m['question'])}",
-                  "    anchors:"]
-        for step in ANCHOR_STEPS:
-            if step in m["anchors"]:
-                block.append(f"      {step}: {setup.yv(m['anchors'][step])}")
-        block.append("")
-    setup.PROFILE.write_text("\n".join(head_lines + block + tail_lines))
+    block = [MARKER, *setup.METRICS_HELP, "vectors:"] + profile.metric_lines(metrics)
+    setup.PROFILE.write_text("\n".join(head_lines + block + tail_lines), encoding="utf-8")
 
 
 def show_metrics(metrics: list) -> None:
@@ -173,13 +153,13 @@ def do_edit(metrics: list) -> list:
           "2 = double)")
     choice = input("  pick 1-4 (blank to cancel): ").strip()
     if choice == "1":
-        new = _clean_name(input(f"  new name (was '{m['name']}'): ").strip())
+        new = profile.clean_name(input(f"  new name (was '{m['name']}'): ").strip())
         if not new:
             print("  no change.")
         elif new != m["name"] and _find(metrics, new):
             print(f"  '{new}' is already a metric; no change.")
-        elif new in ("level", "keyword_candidates"):
-            print(f"  '{new}' is reserved; no change.")
+        elif new in profile.RESERVED_NAMES:
+            print(f"  '{new}' is a name automatch uses itself; no change.")
         else:
             m["name"] = new
             print(f"  renamed to '{new}'.")
@@ -231,9 +211,7 @@ def do_replace(metrics: list) -> list:
         print("  kept your current metrics.")
         return metrics
     print("\n  building a fresh set of metrics:")
-    fresh = setup.collect_metrics()        # interview_odds offer + add loop
-    return [{"name": nm, "weight": 1, "question": q, "anchors": dict(a)}
-            for nm, q, a in fresh]
+    return setup.collect_metrics()
 
 
 def run_editor() -> None:
@@ -245,10 +223,24 @@ def run_editor() -> None:
     head, tail, metrics = read_profile()
     if head is None:
         return
+    # this editor only knows question + anchors, so saving would erase a metric's
+    # parts, fields and kind
+    if setup.PROFILE.read_text(encoding="utf-8").count("\n    kind: "):
+        print("  your metrics use scoring kinds this menu can't edit safely.\n"
+              "  edit the vectors block in config/profile.yaml by hand.")
+        return
     setup._yn_taught = True   # editor users aren't first-timers; plain (y/n)
     print("=" * 66)
     print("  edit your scoring metrics")
     print("=" * 66)
+    edit_loop(metrics, lambda m: write_metrics(head, tail, m))
+    print("\n  done. changes take effect on your next !scrape / run")
+    print("  (the bot re-reads this file each run; no restart needed).")
+
+
+def edit_loop(metrics: list, save) -> list:
+    """The menu itself; `save` gets the questions after every change. edit.py
+    uses it for a bridge list's questions too."""
     while True:
         show_metrics(metrics)
         print("  what would you like to do?")
@@ -271,10 +263,9 @@ def run_editor() -> None:
         else:
             print("  pick a number 1-5.")
             continue
-        write_metrics(head, tail, metrics)  # propagate every change immediately
+        save(metrics)                       # every change, right away
         print("  (saved to config/profile.yaml)")
-    print("\n  done. changes take effect on your next !scrape / run")
-    print("  (the bot re-reads this file each run; no restart needed).")
+    return metrics
 
 
 def main() -> None:

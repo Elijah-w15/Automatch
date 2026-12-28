@@ -8,7 +8,7 @@ cd /d "%~dp0project_files"
 rem the Store alias stub fails this; real Python 3.10+ passes
 python -c "import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)" >nul 2>&1
 if %errorlevel%==0 (
-    python start.py
+    python start.py %*
     echo.
     echo ============================================================
     echo  If setup said it needs a reboot or more steps, that's fine:

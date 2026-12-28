@@ -8,6 +8,16 @@ FROM python:3.12-slim AS base
 # Working directory inside the container, created if absent.
 WORKDIR /app
 
+# Headless LibreOffice: converts each tailored resume.docx into a resume.pdf
+# (some application sites take PDF only). fonts-liberation supplies metric
+# clones of Arial/Times/Courier so the PDF matches the .docx faithfully.
+# --no-install-recommends skips the Java/GUI bulk. Its own early layer so it
+# caches across code and requirements edits. Kept out of requirements.txt on
+# purpose: it's an OS dependency, so the Python side stays lean.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation \
+ && rm -rf /var/lib/apt/lists/*
+
 # Copy requirements first and install. Isolating deps in their own layer keeps
 # code edits from re-running pip install.
 COPY requirements.txt .
@@ -27,4 +37,4 @@ CMD ["run"]
 # Advanced stage: base plus discord.py for the bot. Built only by the compose
 # "bot" service.
 FROM base AS advanced
-RUN pip install --no-cache-dir discord.py
+RUN pip install --no-cache-dir discord.py==2.7.1
