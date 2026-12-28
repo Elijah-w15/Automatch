@@ -1,10 +1,11 @@
 # Automatch
 
-A fully local job-matching tool. It scrapes job boards (via
-[JobSpy](https://github.com/Bunsly/JobSpy)), uses AI **on your own machine** to
-score every posting against your resume and your priorities, and gives you a
-ranked, clickable list at `output/matches.html`. Your resume and your answers
-stay on your machine, and the core flow needs no accounts and no API keys.
+A fully local job-matching tool. It scrapes **LinkedIn**, **Indeed**, **Built In** and
+**Work at a Startup** (WAAS), using [JobSpy](https://github.com/speedyapply/JobSpy) for
+LinkedIn and Indeed. AI **on your own machine** scores every posting against your resume
+and your priorities, and you get a ranked, clickable list at `output/matches.html`.
+Your resume and your answers stay on your machine. It needs no API keys, and it never
+applies to a job for you.
 
 **What it does, in order:** scrape jobs → a local AI scores each one against a
 rubric you define (your questions, your 0-to-1 examples) → rank → open the
@@ -20,12 +21,26 @@ own searches and its own questions. A job to pay the bills while you look, or
 another field you would also take. Each can have its own lowest pay, maximum distance
 and resume. Add as many as you like, or none.
 
-**Countries:** not every country is supported. Setup lists the 62 that Indeed can
-be searched in, and you pick yours there. Built In is searched in the USA only.
+**Countries:** you pick one of the 62 that Indeed can be searched in. LinkedIn searches
+the city you type, and Built In is searched in the USA only.
+
+<details>
+<summary>See all 62 countries</summary>
+
+USA, Canada, UK, Argentina, Australia, Austria, Bahrain, Belgium, Brazil, Chile, China,
+Colombia, Costa Rica, Czech Republic, Denmark, Ecuador, Egypt, Finland, France, Germany,
+Greece, Hong Kong, Hungary, India, Indonesia, Ireland, Israel, Italy, Japan, Kuwait,
+Luxembourg, Malaysia, Mexico, Morocco, Netherlands, New Zealand, Nigeria, Norway, Oman,
+Pakistan, Panama, Peru, Philippines, Poland, Portugal, Qatar, Romania, Saudi Arabia,
+Singapore, South Africa, South Korea, Spain, Sweden, Switzerland, Taiwan, Thailand,
+Turkey, Ukraine, United Arab Emirates, Uruguay, Venezuela, Vietnam
+
+</details>
 
 **Optional Discord mode:** a free bot you create DMs you your top matches and
 builds an ATS-targeted resume for each job. It proposes the skill keywords that
-job's screener scans for, and you confirm only the ones you actually have.
+job's screener scans for, and you confirm only the ones you actually have. Send it
+`!match` to start a run.
 
 **The setup.** You write what makes a job good for you, and every job is scored on it.
 Interview odds is there from the start. The rest can be anything you can describe, like
@@ -60,6 +75,30 @@ resume for all of it:
 
 ![A bridge list called kitchen: six jobs with pay and health coverage, and the resume to apply with](automatch/project_files/docs/images/bridge-list.png)
 
+## Smaller features
+
+- **Degree match:** jobs that list your degree move up. Name similar-sounding degrees you
+  don't want, and those jobs move down.
+- **Prefer startups:** small companies move up, and you can add Work at a Startup to the
+  search (it needs a free account).
+- **Fresh grad:** only entry level jobs, with internships if you want them.
+- **Disqualifying conditions:** a question where yes takes the job off your list, like
+  "Will I be working nights?"
+- **Wild card:** one extra job each run that you would normally miss.
+- **No repeats:** a job that was on your list stays hidden for 45 days.
+- **Health coverage:** a bridge list can show whether a job offers it.
+- **PDF copies:** the bot makes a PDF of every resume it builds.
+- **Application notes:** the bot can write a short note for each Work at a Startup job.
+- **Review:** grade jobs in Discord, and see how well the scores match your taste.
+
+## What you need
+
+- Windows, or Linux with `apt` (Ubuntu and similar). It isn't made for Mac.
+- Best with an NVIDIA graphics card with 8 GB or more: with a good one, 100 jobs take
+  about 15 minutes. It works without one too, but then 100 jobs can take 2 hours or more.
+- Disk space for one AI model (5 to 20 GB), plus Docker and Ollama.
+- On Windows, a free Docker account.
+
 ## Get started
 
 > ### Warning: put automatch on a LOCAL drive first
@@ -72,7 +111,10 @@ resume for all of it:
 
 To start, open the file for your OS. It installs what it needs, then opens the
 setup wizard in a window, which walks you through the rest (Docker, Ollama, the
-AI model, your search, your questions) and installs only what you click:
+AI model, your search, your questions) and installs only what you click. It finds your
+graphics card and picks the model that fits it:
+
+![The setup page on a new computer: Docker and Ollama each with an Install button, the graphics card it found, and the model that fits it](automatch/project_files/docs/images/setup-computer.png)
 
 - Windows: double-click `WINDOWS_START_HERE.cmd`. It checks for Python and
   installs it (via winget) if missing, then starts the wizard.
@@ -172,8 +214,8 @@ Linux it is in the apps menu too. Untick it to take the icon away.
 You can also open the start file again, or type `automatch` in a terminal once the bot
 is set up. The bot is on for as long as that terminal is open.
 
-Once the Discord bot is running, message it `!commands` for the full command
-list. `!now` tells you how far along a run is and about how long is left.
+Once the Discord bot is running, message it `!match` to start a run, or `!commands` for
+the full command list. `!now` tells you how far along a run is and about how long is left.
 
 ## What goes over the internet
 
