@@ -23,11 +23,8 @@ through the Discord bot if you choose the Full setup.
 This saves you time by giving you the best postings that match your preferences. It does
 not automatically apply for you.
 
-**Countries:** Automatch is available in 62 countries, due to its dependencies on Indeed
-and LinkedIn, and that's what they support.
-
 <details>
-<summary>See all 62 countries</summary>
+<summary><b>Countries:</b> Automatch is available in 62 countries, due to its dependencies on Indeed and LinkedIn, and that's what they support. <ins>See all 62 countries</ins></summary>
 
 USA, Canada, UK, Argentina, Australia, Austria, Bahrain, Belgium, Brazil, Chile, China,
 Colombia, Costa Rica, Czech Republic, Denmark, Ecuador, Egypt, Finland, France, Germany,
