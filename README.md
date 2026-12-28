@@ -23,16 +23,6 @@ through the Discord bot if you choose the Full setup.
 This saves you time by giving you the best postings that match your preferences. It does
 not automatically apply for you.
 
-## Customizable features
-
-- **Your metrics:** your own questions, each with its own weight.
-- **Your search:** job titles, city and how far you would go, on site, hybrid or fully
-  remote, and full time, part time or contract.
-- **Your ranking:** lowest pay, your level, and words that move a job up, down or off the
-  list.
-
-Setup asks for all of it, and everything can be changed later.
-
 ## One download, two versions
 
 Both are free and in the same download. The setup asks which one you want, and you can
@@ -121,10 +111,17 @@ resume for all of it:
 
 ---
 
-## Smaller features
+## Customizable features
+
+Setup asks for most of this, and you can change it later.
 
 **In both versions:**
 
+- **Your metrics:** your own questions, each with its own weight.
+- **Your search:** job titles, city and how far you would go, on site, hybrid or fully
+  remote, and full time, part time or contract.
+- **Your ranking:** lowest pay, your level, and words that move a job up, down or off the
+  list.
 - **Degree match:** jobs that list your degree move up. Name similar-sounding degrees you
   don't want, and those jobs move down.
 - **Prefer startups:** small companies move up, and you can add Work at a Startup to the
