@@ -150,6 +150,9 @@ def main() -> None:
                                 env=env).returncode
     except FileNotFoundError:
         sys.exit(f"docker isn't installed; run:  {PY} start.py --setup")
+    if rc != 0 and bot:
+        sys.exit("\nthe bot is off; the message above says why. to check and repair your "
+                 f"setup:  {PY} start.py --setup")
     if rc != 0:
         sys.exit("the run failed; see the messages above "
                  f"({PY} start.py --setup re-checks your setup)")

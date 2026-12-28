@@ -52,6 +52,7 @@ import re
 import sys
 import threading
 
+import aiohttp
 import discord
 import requests
 
@@ -662,6 +663,14 @@ The bot is on. Open Discord: it should have DMed you. Send it:
   !commands   for a list of everything you can send it
 
 Keep this terminal open while you use the bot.
+"""
+NO_DM = """
+The bot is on, but Discord didn't let it message you ({}).
+  1. The bot has to be in a server that you are in too.
+  2. Right-click that server's icon, open Privacy Settings and turn ON Direct Messages.
+  3. Your user ID has to be right. The Discord Bot page of the setup window can send
+     you a test message:  python3 start.py --setup
+Then start automatch again.
 """
 
 HELP = ("**commands**\n"
@@ -1308,10 +1317,14 @@ def run(cfg: dict, vectors: dict) -> None:
 
     @client.event
     async def on_ready():
-        ch = await _target()
-        await ch.send("automatch bot online: `!match` to scrape, rate and "
-                      "match fresh jobs, `!build` to build resumes for the "
-                      "current matches, `!commands` for everything")
+        try:
+            ch = await _target()
+            await ch.send("automatch bot online: `!match` to scrape, rate and "
+                          "match fresh jobs, `!build` to build resumes for the "
+                          "current matches, `!commands` for everything")
+        except discord.HTTPException as e:
+            print(NO_DM.format(e.text or e.status), flush=True)
+            return
         if not told:                    # (a lost connection comes back here too)
             told.append(True)
             print(READY, flush=True)
@@ -1413,6 +1426,9 @@ def run(cfg: dict, vectors: dict) -> None:
 
     try:
         client.run(token)
+    except aiohttp.ClientConnectionError:
+        raise SystemExit("\nDiscord can't be reached. Is this computer online? Start "
+                         "automatch again once it is.")
     except discord.LoginFailure:
         raise SystemExit(
             "discord rejected the token; rerun python3 setup.py and paste a "

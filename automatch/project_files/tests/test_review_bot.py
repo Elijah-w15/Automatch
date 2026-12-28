@@ -14,6 +14,7 @@ from sample import check
 root = sample.grading()
 os.environ.update(DISCORD_BOT_TOKEN="not-a-real-token", DISCORD_USER_ID="1")
 
+import aiohttp  # noqa: E402
 import discord  # noqa: E402
 from core import bot, main, paths, rank, review, score  # noqa: E402
 
@@ -102,6 +103,16 @@ async def go():
           said.getvalue().count("Open Discord") == 1 and "!match" in said.getvalue()
           and "!commands" in said.getvalue() and "bot online" in ch.sent[0].content)
     ch.sent.clear()
+
+    async def blocked(*a, **kw):
+        raise discord.Forbidden(SimpleNamespace(status=403, reason="Forbidden"), {
+            "code": 50007, "message": "Cannot send messages to this user"})
+    ch.send, said = blocked, io.StringIO()
+    with contextlib.redirect_stdout(said):
+        await client.on_ready()
+    del ch.send
+    check("a message Discord blocks is explained", "Privacy Settings" in said.getvalue()
+          and "Cannot send messages" in said.getvalue() and "Open Discord" not in said.getvalue())
 
     # ---- the resumes, with buttons under each ------------------------------
     await say("!build")
@@ -217,6 +228,19 @@ async def go():
           and "switched off" in ch.sent[-1].content)
     review.enabled = real
 
+
+def offline(self, token, **kw):
+    raise aiohttp.ClientConnectionError("no network")
+
+
+discord.Client.run = offline
+cfg = main.apply_profile(main.load_yaml(paths.CONFIG))
+try:
+    bot.run(cfg, cfg.pop("vectors"))
+except SystemExit as e:
+    check("without internet it says so", "online?" in str(e))
+else:
+    check("without internet it says so", False)
 
 cfg = main.apply_profile(main.load_yaml(paths.CONFIG))
 vectors = cfg.pop("vectors")
