@@ -7,14 +7,12 @@ so it needs no API key. That keeps your data safe: everything is read and graded
 own computer, never by an AI company, and you get to choose which companies receive your
 resume.
 
-It scrapes **LinkedIn**, **Indeed**, **Built In** and **Work at a Startup** (WAAS), using
-[JobSpy](https://github.com/speedyapply/JobSpy) for LinkedIn and Indeed. You get a ranked,
-clickable list at `output/matches.html`, and it never applies to a job for you.
-
-**What it does, in order:** scrape jobs → Ollama scores each one against a rubric
-you define (your questions, your 0-to-1 examples) → rank → open the results in
-your browser with links to the applications, saving you time by giving you the best
-postings that match your preferences.
+**What it does, in order:** scrapes jobs from **LinkedIn**, **Indeed**, **Built In** and
+**Work at a Startup** (WAAS), using [JobSpy](https://github.com/speedyapply/JobSpy) for
+LinkedIn and Indeed → Ollama scores each one against a rubric you define (your questions,
+your 0-to-1 examples) → ranks them → opens the results (`output/matches.html`) in your
+browser with links to the applications, saving you time by giving you the best postings
+that match your preferences. It never applies to a job for you.
 
 ## One download, two versions
 
