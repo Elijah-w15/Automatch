@@ -40,6 +40,25 @@ Built In is searched in the USA only.
 
 </details>
 
+**Runs on:** Windows or Linux, best with an NVIDIA graphics card with 8 GB or more.
+Ready to try it? Go to [Get started](#get-started).
+
+## The setup
+
+A setup wizard opens in a window, asks its questions one page at a time, and installs only
+what you click. This part is the same in both versions.
+
+**Your computer.** It finds your graphics card and picks the Ollama model that fits it:
+
+![The setup page on a new computer: Docker and Ollama each with an Install button, the graphics card it found, and the model that fits it](automatch/project_files/docs/images/setup-computer.png)
+
+**Your questions.** You write what makes a job good for you, and every job is scored on it.
+Interview odds is there from the start. The rest can be anything you can describe, like
+"Would this job keep my ADHD brain interested?", or something more mission driven, like
+"Am I making the world a better place?":
+
+![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
+
 ## One download, two versions
 
 Both are free and in the same download. The setup asks which one you want, and you can
@@ -59,19 +78,15 @@ switch later by opening the setup again.
 
 ## Simple version
 
-**The setup.** You write what makes a job good for you, and every job is scored on it.
-Interview odds is there from the start. The rest can be anything you can describe, like
-"Would this job keep my ADHD brain interested?", or something more mission driven, like
-"Am I making the world a better place?":
-
-![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
-
 **The result.** Your best matches, ranked, each with a link to apply and a column for
 every question you wrote:
 
 ![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
 
 > <sub>Real scores of real postings, for a made-up person. Company names and some details are changed for this example. The score here is the average of the last four columns, with no extra boost from level or any other source. The absolute values of the scores don't matter, but the scores relative to other jobs do: 0.8 interview odds doesn't mean you are 80% likely to receive a call.</sub>
+
+**Run it again** any time: turn on the desktop icon under the Finish tab of the setup, or open the
+start file again.
 
 ---
 
@@ -81,9 +96,15 @@ Everything in Simple, plus a Discord bot that builds your resumes. You make the 
 yourself, for free, and the setup wizard walks you through it on first launch and makes
 sure it works before you continue setup.
 
-**The Discord bot.** Send it `!match` to start a run. It sends you the list, then offers
-skills each job asks for that aren't on your resume. You pick one you really have, and it
-builds a resume for that job (the same example, redrawn):
+**The Discord bot.** Start it by turning on the desktop icon under the Finish tab of the
+setup, or open a terminal and type `automatch`. It's on for as long as that terminal is open.
+
+Once the bot is on, you can start the program by DMing the bot `!match` on Discord. It will
+send you your best jobs, then offer skills each job asks for that aren't on your resume. You
+pick one you really have, and it builds a resume for that job. To see all commands, send
+`!commands`.
+
+The same example in Discord, redrawn:
 
 ![The bot's messages: the top 15 jobs, then a question about the first one with a button for each skill](automatch/project_files/docs/images/discord-bot.png)
 
@@ -129,11 +150,8 @@ and resume. Add as many as you like, or none.
 
 **In both versions:**
 
-- **Your metrics:** your own questions, each with its own weight.
-- **Your search:** job titles, city and how far you would go, on site, hybrid or fully
-  remote, and full time, part time or contract.
-- **Your ranking:** lowest pay, your level, and words that move a job up, down or off the
-  list.
+- **Your search:** job titles, city and how far you would go; on site, hybrid or fully
+  remote; full time, part time or contract; and the lowest pay you'd take.
 - **Degree match:** jobs that list your degree move up. Name similar-sounding degrees you
   don't want, and those jobs move down.
 - **Prefer startups:** small companies move up, and you can add Work at a Startup to the
@@ -141,17 +159,23 @@ and resume. Add as many as you like, or none.
 - **Fresh grad:** only entry level jobs, with internships if you want them.
 - **Disqualifying conditions:** a question where yes takes the job off your list, like
   "Will I be working nights?"
+- **Words that lower a score:** the opposite of a boost, for things you'd rather avoid.
 - **Wild card:** one extra job each run that you would normally miss.
 - **No repeats:** a job that was on your list stays hidden for 45 days.
 - **Health coverage:** a bridge list can show whether a job offers it.
 
 **Only in Full:**
 
+- **Progress:** send `!now` during a run to see how far along it is.
 - **PDF copies:** the bot makes a PDF of every resume it builds.
 - **Application notes:** the bot can write a short note for each Work at a Startup job.
 - **Review:** grade jobs in Discord, and see how well the scores match your taste.
 
-## What you need
+---
+
+## Get started
+
+**What you need**
 
 - Windows, or Linux with `apt` (Ubuntu and similar). It isn't made for Mac.
 - Best with an NVIDIA graphics card with 8 GB or more: with a good one, 100 jobs take
@@ -159,126 +183,94 @@ and resume. Add as many as you like, or none.
 - Disk space for Docker, Ollama and one Ollama model (5 to 20 GB).
 - On Windows, a free Docker account.
 
-## Get started
+**1. Download it.** Click the green **Code** button at the top of this page, then
+**Download ZIP**.
 
-> ### Warning: put automatch on a LOCAL drive first
->
-> Do **not** run it from a cloud-synced folder (OneDrive, Google Drive,
-> Dropbox). Move the downloaded zip to a normal local folder (your Desktop, or
-> `C:\automatch` on Windows, `~/automatch` on Linux), unzip it there, and run
-> everything from that folder. Cloud sync fights with Docker, the multi-GB
-> Ollama models, and automatch's file locks, and will hang setup or corrupt `output/`.
+**2. Unzip it into a normal folder on your computer,** like your Desktop.
 
-To start, open the file for your OS. It installs what it needs, then opens the
-setup wizard in a window, which walks you through the rest (Docker, Ollama and its
-model, your search, your questions) and installs only what you click. It finds your
-graphics card and picks the model that fits it:
+> **Not in OneDrive, Google Drive or Dropbox.** Syncing fights with Docker, the big
+> Ollama models and Automatch's own files. Setup hangs, or your results get damaged.
 
-![The setup page on a new computer: Docker and Ollama each with an Install button, the graphics card it found, and the model that fits it](automatch/project_files/docs/images/setup-computer.png)
+**3. Open the start file for your system,** in the `automatch` folder:
 
-At the end you can optionally add a desktop app that opens the terminal and launches
-Automatch for you once it's set up.
+- **Windows:** double-click `WINDOWS_START_HERE.cmd`.
+- **Linux:** right-click `LINUX_START_HERE.sh` and pick "Run as a Program", or run
+  `sh LINUX_START_HERE.sh` in the folder. It may ask for your password.
 
-- Windows: double-click `WINDOWS_START_HERE.cmd`. It checks for Python and
-  installs it (via winget) if missing, then starts the wizard.
-- Linux: right-click `LINUX_START_HERE.sh` and pick "Run as a Program" (or run
-  `sh LINUX_START_HERE.sh` in the folder). It installs `python3`,
-  `python3-tk` and `curl` if they're missing (it asks for your password), then
-  starts the wizard.
+It installs Python if it's missing, then opens the setup wizard, which walks you through
+the rest. At the end you can optionally add a desktop app that opens the terminal and
+launches Automatch for you once it's set up.
 
-> ### Downloaded content is saved: you're safe to close and reopen the start file, and it keeps your progress
->
-> Windows, step by step:
-> 1. Double-click `WINDOWS_START_HERE.cmd`. It checks for Python.
->    - Already have Python? It goes straight into the setup wizard.
->    - If not, it installs Python, then asks you to close the window and open
->      `WINDOWS_START_HERE.cmd` again. Reopening drops you straight into the
->      wizard. (This is not a reboot: Windows only shows newly installed programs
->      to fresh terminals.)
-> 2. Click Install next to Docker. It brings WSL along, which usually needs one
->    restart: the wizard tells you when. Restart your computer, then open
->    `WINDOWS_START_HERE.cmd` again to go on where you were.
-> 3. The wizard installs Ollama, downloads its models (several GB, no
->    reboot), scores your first batch of jobs, and opens the results. From here
->    there are no more restarts.
->
-> Linux, step by step:
-> 1. Open `LINUX_START_HERE.sh` (right-click it and pick "Run as a Program", because
->    a double-click may only show it as text; or run `sh LINUX_START_HERE.sh`
->    in a terminal). It installs `python3` and `curl` if missing, then the wizard
->    installs Docker and adds you to the `docker` group. For that to take effect,
->    **log out of your computer and back in once** (the Linux version of the
->    Windows reboot). Already in the `docker` group? It just keeps going.
-> 2. Open `LINUX_START_HERE.sh` again to finish: it installs Ollama, downloads
->    its models (several GB), scores your first batch of jobs, and opens the
->    results.
->
-> WSL is **not** installed by the start file; on Windows, Docker Desktop pulls it
-> in during step 2. Whenever a step hands control back, just reopen the start
-> file; it always continues where it left off.
+**You can close it at any time.** Everything downloaded is saved. Open the start file again
+and it goes on where you left off.
 
-> ### Docker Desktop (Windows) asks you to sign in
->
-> The first time Docker Desktop opens it makes you sign in. Create a free Docker
-> account, or just click "Continue with Google." It's free and quick. automatch
-> won't run until Docker is signed in and running.
+<details>
+<summary><b>Windows, step by step</b></summary>
 
-## What gets installed
+<br>
 
-automatch installs only what's missing, and the wizard asks before each one. On
-your computer:
+1. Double-click `WINDOWS_START_HERE.cmd`. If Python is missing, it installs it and asks you
+   to close the window and open the file again. That isn't a restart: Windows only shows
+   new programs to new windows.
+2. In the wizard, click Install next to Docker. This also turns on WSL, which usually needs
+   one restart of your computer. The wizard tells you when. Then open the start file again.
+3. Docker Desktop asks you to sign in the first time it opens. Create a free Docker account,
+   or click "Continue with Google". Automatch won't run until Docker is signed in and running.
+4. The wizard installs Ollama, downloads its models (several GB), scores your first jobs and
+   opens the results. No more restarts from here.
 
-- Python 3.12, to run the launcher and wizard. Windows: winget
-  (`Python.Python.3.12`). Linux: apt (`python3`, and `python3-tk` for the
-  window). Skipped if you already have
-  Python 3.10 or newer.
-- `curl`, used to download Ollama. Already built in on Windows; Linux installs
-  it via apt.
-- Docker runs automatch in a container.
-  - Windows: Docker Desktop (via winget). It uses WSL2, which may need a
-    one-time reboot to turn on.
-  - Linux: `docker.io` plus the `docker-compose` plugin (via apt). You're added
-    to the `docker` group so Docker works without `sudo`; log out of your
-    computer and back in once for that to take effect.
-- Ollama, to score the jobs on your machine. Windows: winget (`Ollama.Ollama`).
-  Linux: the official script (`ollama.com/install.sh`).
+</details>
 
-The Ollama models (several GB, one time): `nomic-embed-text` for
-match similarity, plus one scoring model you choose: `llama3.1:8b` (~4.9 GB),
-`mistral-nemo` (~7 GB), `qwen2.5:14b` (~9 GB), or `qwen2.5:32b` (~20 GB). Only
-the one you pick is downloaded.
+<details>
+<summary><b>Linux, step by step</b></summary>
 
-Inside Docker (bundled in the container image, not installed on your machine
-directly): the Python libraries automatch uses, namely `python-jobspy`,
-`pandas`, `pyyaml`, `requests`, plus `discord.py` for the optional Discord bot.
+<br>
+
+1. Open `LINUX_START_HERE.sh`: right-click it and pick "Run as a Program", because a
+   double-click may only show it as text. It installs `python3`, `python3-tk` and `curl` if
+   they're missing.
+2. The wizard installs Docker and adds you to the `docker` group. For that to work, **log out
+   of your computer and back in once**. Already in the group? It just keeps going.
+3. Open the start file again. It installs Ollama, downloads its models (several GB), scores
+   your first jobs and opens the results.
+
+</details>
+
+<details>
+<summary><b>Everything it installs</b></summary>
+
+<br>
+
+Automatch installs only what's missing, and the wizard asks before each one.
+
+| | Windows | Linux |
+|---|---|---|
+| **Python,** runs the launcher and the wizard | 3.12 through winget, skipped if you have 3.10 or newer | `python3` and `python3-tk` through apt |
+| **curl,** downloads Ollama | already built in | through apt |
+| **Docker,** runs Automatch in a container | Docker Desktop through winget, uses WSL2 | `docker.io` and `docker-compose-v2` through apt |
+| **Ollama,** scores the jobs | through winget (`Ollama.Ollama`) | the official script (`ollama.com/install.sh`) |
+
+**Ollama models** (one time): `nomic-embed-text` for match similarity, plus the one scoring
+model you pick: `llama3.1:8b` (4.9 GB), `mistral-nemo` (7 GB), `qwen2.5:14b` (9 GB) or
+`qwen2.5:32b` (20 GB).
+
+**Inside Docker,** not on your computer directly: the Python libraries `python-jobspy`,
+`pandas`, `pyyaml` and `requests`, plus `discord.py` for the bot.
+
+</details>
 
 ## Changing things later
 
-With the Discord bot on, send it `!edit`: the setup window opens on your computer
-with your answers in it. `!search`, `!metric`, `!resume`, `!discord` and `!config`
-open it on that page.
+- **With the bot:** send it `!edit`, and the setup window opens on your computer with your
+  answers in it. `!search`, `!metric`, `!resume`, `!discord` and `!config` open it on that page.
+- **Without the bot:** in the `automatch` folder, run
+  `python project_files/start.py --setup` (Windows) or
+  `python3 project_files/start.py --setup` (Linux). Prefer the terminal? Run `edit.py` from
+  the `project_files` folder.
 
-Without the bot, run this in the `automatch` folder:
-`python project_files/start.py --setup` (Windows) or
-`python3 project_files/start.py --setup` (Linux). The wizard opens with your
-answers already in it: change what you want and save. Prefer the terminal? Run
-`edit.py` from the `project_files` folder.
-
-Opened again, the setup has one more page, Config: which job sites to search, how much
-your resume counts, every boost value, how long a job stays hidden after you saw it,
-your stored skills and the application notes.
-
-## Starting it again
-
-Tick "Put an Automatch icon on my desktop" at the end of the setup. A double-click then
-opens a terminal and starts your Discord bot, or a run if you don't use the bot. On
-Linux it is in the apps menu too. Untick it to take the icon away.
-
-You can also open the start file again, or type `automatch` in a terminal once the bot
-is set up. The bot is on for as long as that terminal is open.
-
-Once the Discord bot is running, message it `!match` to start a run, or `!commands` for
-the full command list. `!now` tells you how far along a run is and about how long is left.
+Opened again, the setup has one more page, **Config:** which job sites to search, how much
+your resume counts, every boost value, how long a job stays hidden after you saw it, your
+stored skills and the application notes.
 
 ## What goes over the internet
 
