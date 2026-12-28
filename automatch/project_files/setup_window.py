@@ -1707,6 +1707,8 @@ class Discord(Page):
         env = setup._env()
         self.marks, self.channel, self.bot = {}, env.get("DISCORD_CHANNEL_ID", ""), {}
         self.again, self.looks = None, 0
+        # the saved token, the last one Discord answered about, and why it refused it
+        self.saved, self.asked, self.refused = env.get("DISCORD_BOT_TOKEN", ""), "", ""
         extras = {"token": self.ask_token, "invite": self.ask_invite,
                   "id": self.ask_id, "test": self.ask_test,
                   "review": self.ask_review}
@@ -1875,6 +1877,8 @@ class Discord(Page):
             if token != self.token.get():           # changed since
                 return
             self.bot, bad = result or ({}, str(err))
+            # no internet is no reason to stay on this page; a wrong token is
+            self.asked, self.refused = token, bad if re.search(r"\bstep \d", bad) else ""
             self.said.configure(
                 text=bad or f"✓ It works. Your bot is called {self.bot['name']}.",
                 style="Bad.TLabel" if bad else "Good.TLabel")
@@ -1884,12 +1888,12 @@ class Discord(Page):
             self.mark("invite", None if servers is None else bool(servers),
                       "in " + ", ".join((servers or [])[:3]), "not in a server yet")
             self.invite.configure(state="normal" if self.bot else "disabled")
+            self.w.stop("")                 # "Paste the token" is done
             if self.bot:
                 self.first.pack_forget()
-                self.w.stop("")             # "Paste the token" is done
             if then:
                 then()
-            if self.missing() or re.search(r"\bstep \d", bad):
+            if self.missing() or self.refused:
                 self.arrange(True)          # it names a step, so show them
             self.watch()
         self.w.work(lambda: setup.bot_check(token), done)
@@ -1960,11 +1964,17 @@ class Discord(Page):
         bad = self.unfilled()
         if bad:
             return bad
+        if self.token.get() not in (self.asked, self.saved):
+            self.said.configure(text="Asking Discord...", style="Soft.TLabel")
+            self.looks = 0
+            self.look(self.token.get(), lambda: self.w.pages[self.w.at] is self
+                      and self.w.forward())     # it goes on by itself, or says why not
+            return "Checking the token with Discord..."
         self.w.review = self.grade.get()
         self.w.discord = {"DISCORD_BOT_TOKEN": self.token.get(),
                           "DISCORD_USER_ID": self.uid.get(),
                           "DISCORD_CHANNEL_ID": self.channel}
-        return self.missing()
+        return self.refused or self.missing()
 
 
 class Config(Page):

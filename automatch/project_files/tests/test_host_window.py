@@ -56,7 +56,8 @@ discord = {"intent": False, "servers": [], "hello": "no server (step 7)"}
 setup.bot_check = lambda t: ({"name": "JobBot", "id": "42", "intent": discord["intent"],
                               "invite": "https://discord.example/invite",
                               "servers": discord["servers"]}, "") if t == "good" \
-    else ({}, "Discord doesn't accept this token.")
+    else ({}, "Discord can't be reached. Is this computer online?") if t == "offline" \
+    else ({}, "Discord doesn't accept this token. Copy it again (step 3).")
 setup.hello = lambda *a: discord["hello"]
 
 
@@ -623,6 +624,23 @@ p.check()
 settle(w)
 check("a wrong token is explained", "accept" in p.said["text"]
       and p.invite.instate(["disabled"]))
+p.uid.var.set("123456789")
+w.forward()
+check("a wrong token keeps you on the page", on(w, sw.Discord)
+      and "doesn't accept" in w.problem["text"])
+p.token.var.set("bad too")
+w.forward()
+check("...and one that isn't checked yet is checked first", on(w, sw.Discord)
+      and "Checking the token" in w.problem["text"])
+settle(w)
+check("......and then says what is wrong", on(w, sw.Discord)
+      and "doesn't accept" in p.said["text"] and "doesn't accept" in w.problem["text"])
+p.token.var.set("offline")
+p.check()
+settle(w)
+check("...but no internet is no reason to stay", "can't be reached" in p.said["text"]
+      and p.leave() == "")
+p.uid.var.set("")
 p.token.var.set("good")
 p.check()
 settle(w)
