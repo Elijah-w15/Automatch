@@ -34,8 +34,9 @@ whether a job would keep an ADHD brain interested, or keep you off the phone:
 ![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
 
 **The result.** Your best matches, ranked, each with a link to apply and a column for
-every question you wrote. This one is a made-up example; in yours, a dash means the
-posting didn't say:
+every question you wrote. This one is a made-up example, where the score is the average
+of the last four columns. In yours you can make a question count more, and boosts you
+set, like for your level, are added to it. A dash means the posting didn't say:
 
 ![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and no phone calls](automatch/project_files/docs/images/job-list.png)
 
