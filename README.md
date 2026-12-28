@@ -23,6 +23,22 @@ through the Discord bot if you choose the Full setup.
 This saves you time by giving you the best postings that match your preferences. It does
 not automatically apply for you.
 
+**Countries:** you pick one of the 62 that Indeed can be searched in. LinkedIn searches
+the same country, and Built In is searched in the USA only.
+
+<details>
+<summary>See all 62 countries</summary>
+
+USA, Canada, UK, Argentina, Australia, Austria, Bahrain, Belgium, Brazil, Chile, China,
+Colombia, Costa Rica, Czech Republic, Denmark, Ecuador, Egypt, Finland, France, Germany,
+Greece, Hong Kong, Hungary, India, Indonesia, Ireland, Israel, Italy, Japan, Kuwait,
+Luxembourg, Malaysia, Mexico, Morocco, Netherlands, New Zealand, Nigeria, Norway, Oman,
+Pakistan, Panama, Peru, Philippines, Poland, Portugal, Qatar, Romania, Saudi Arabia,
+Singapore, South Africa, South Korea, Spain, Sweden, Switzerland, Taiwan, Thailand,
+Turkey, Ukraine, United Arab Emirates, Uruguay, Venezuela, Vietnam
+
+</details>
+
 ## One download, two versions
 
 Both are free and in the same download. The setup asks which one you want, and you can
@@ -55,22 +71,6 @@ every question you wrote:
 ![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
 
 > <sub>Real scores of real postings, for a made-up person. Company names and some details are changed for this example. The score here is the average of the last four columns, with no extra boost from level or any other source. The absolute values of the scores don't matter, but the scores relative to other jobs do: 0.8 interview odds doesn't mean you are 80% likely to receive a call.</sub>
-
-**Countries:** you pick one of the 62 that Indeed can be searched in. LinkedIn searches
-the same country, and Built In is searched in the USA only.
-
-<details>
-<summary>See all 62 countries</summary>
-
-USA, Canada, UK, Argentina, Australia, Austria, Bahrain, Belgium, Brazil, Chile, China,
-Colombia, Costa Rica, Czech Republic, Denmark, Ecuador, Egypt, Finland, France, Germany,
-Greece, Hong Kong, Hungary, India, Indonesia, Ireland, Israel, Italy, Japan, Kuwait,
-Luxembourg, Malaysia, Mexico, Morocco, Netherlands, New Zealand, Nigeria, Norway, Oman,
-Pakistan, Panama, Peru, Philippines, Poland, Portugal, Qatar, Romania, Saudi Arabia,
-Singapore, South Africa, South Korea, Spain, Sweden, Switzerland, Taiwan, Thailand,
-Turkey, Ukraine, United Arab Emirates, Uruguay, Venezuela, Vietnam
-
-</details>
 
 ---
 
