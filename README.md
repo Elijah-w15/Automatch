@@ -1,10 +1,11 @@
 # Automatch
 
-Automatch is software that scrapes and grades large amounts of job descriptions, based on
-metrics you define. It uses a program called [Ollama](https://ollama.com), which lets your
-computer run an AI locally on your GPU/CPU, so it needs no API key. That keeps your data
-safe: everything is read and graded on your own computer, never by an AI company, and you
-get to choose which companies receive your resume.
+Automatch is open source software that scrapes and grades large amounts of job
+descriptions, based on metrics you define. It uses a program called
+[Ollama](https://ollama.com), which lets your computer run an AI locally on your GPU/CPU,
+so it needs no API key. That keeps your data safe: everything is read and graded on your
+own computer, never by an AI company, and you get to choose which companies receive your
+resume.
 
 It scrapes **LinkedIn**, **Indeed**, **Built In** and **Work at a Startup** (WAAS), using
 [JobSpy](https://github.com/speedyapply/JobSpy) for LinkedIn and Indeed. You get a ranked,
@@ -21,7 +22,6 @@ switch later by opening the setup again.
 
 | | Simple (less setup) | Full (more setup) |
 |---|:---:|:---:|
-| Price | **free** | **free** |
 | Your best jobs, ranked | opens in your browser | sent to your Discord |
 | Your own questions | ✓ | ✓ |
 | Bridge lists, like jobs to pay the bills | ✓ | ✓ |
