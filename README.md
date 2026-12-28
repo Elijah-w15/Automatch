@@ -54,7 +54,8 @@ switch later by opening the setup again.
 
 **The setup.** You write what makes a job good for you, and every job is scored on it.
 Interview odds is there from the start. The rest can be anything you can describe, like
-whether a job would keep an ADHD brain interested, or how calm a normal day would be:
+"Would this job keep my ADHD brain interested?", or something more mission driven, like
+"Am I making the world a better place?":
 
 ![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
 
