@@ -13,7 +13,8 @@ clickable list at `output/matches.html`, and it never applies to a job for you.
 
 **What it does, in order:** scrape jobs → Ollama scores each one against a rubric
 you define (your questions, your 0-to-1 examples) → rank → open the results in
-your browser.
+your browser with links to the applications, saving you time by giving you the best
+postings that match your preferences.
 
 ## One download, two versions
 
