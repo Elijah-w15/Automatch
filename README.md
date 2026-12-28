@@ -295,3 +295,12 @@ does the same as the start file.
 ---
 
 MIT licensed
+
+---
+
+I hope this software helps you find the position you were looking for. If it does and you
+would like to support the person who made it, feel free to do so at:
+
+[ko-fi.com/myuex](https://ko-fi.com/myuex)
+
+Thanks in advance and good luck with your search!
