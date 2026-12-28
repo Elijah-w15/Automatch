@@ -11,10 +11,43 @@ applies to a job for you.
 rubric you define (your questions, your 0-to-1 examples) → rank → open the
 results in your browser.
 
+## One download, two versions
+
+Both are in the same download. The setup asks which one you want, and you can switch
+later by opening the setup again.
+
+| | Simple (less setup) | Full (more setup) |
+|---|:---:|:---:|
+| Your best jobs, ranked | opens in your browser | sent to your Discord |
+| Your own questions and bridge lists | ✓ | ✓ |
+| A resume for each job, with a skill it asks for | | ✓ |
+| Each resume as Word and PDF | | ✓ |
+| Discord account | not needed | needed, free |
+| Extra setup time | none | about 15 minutes |
+
+---
+
+## Simple version
+
 **What you can set:** job titles, city and how far you would go, on site, hybrid or
 fully remote, full time, part time or contract, lowest pay, your level, words that
 move a job up, down or off the list, and your own questions, each with its own
 weight. Setup asks for all of it, and everything can be changed later.
+
+**The setup.** You write what makes a job good for you, and every job is scored on it.
+Interview odds is there from the start. The rest can be anything you can describe, like
+whether a job would keep an ADHD brain interested, or how calm a normal day would be:
+
+![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
+
+**The result.** Your best matches, ranked, each with a link to apply and a column for
+every question you wrote. These are real scores of real postings, for a made-up person.
+Company names are changed, long titles are shorter, and missing salaries and levels are
+filled in; in yours, a dash means the posting didn't say. The score here is the average
+of the last four columns. You can make a question count more, and boosts you set, like
+for your level, are added to it:
+
+![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
 
 **Bridge lists:** next to your main list you can have extra ones, each with its
 own searches and its own questions. A job to pay the bills while you look, or
@@ -37,32 +70,20 @@ Turkey, Ukraine, United Arab Emirates, Uruguay, Venezuela, Vietnam
 
 </details>
 
-**Optional Discord mode:** a free bot you create DMs you your top matches and
-builds an ATS-targeted resume for each job. It proposes the skill keywords that
-job's screener scans for, and you confirm only the ones you actually have. Send it
-`!match` to start a run.
+---
 
-**The setup.** You write what makes a job good for you, and every job is scored on it.
-Interview odds is there from the start. The rest can be anything you can describe, like
-whether a job would keep an ADHD brain interested, or how calm a normal day would be:
+## Full version
 
-![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
+Everything in Simple, plus a Discord bot that builds your resumes. You make the bot
+yourself, for free, and the setup walks you through it.
 
-**The result.** Your best matches, ranked, each with a link to apply and a column for
-every question you wrote. These are real scores of real postings, for a made-up person.
-Company names are changed, long titles are shorter, and missing salaries and levels are
-filled in; in yours, a dash means the posting didn't say. The score here is the average
-of the last four columns. You can make a question count more, and boosts you set, like
-for your level, are added to it:
-
-![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
-
-**The Discord bot, if you want it.** It sends you the list, then asks which skills you
-have and builds a resume for each job (the same example, redrawn):
+**The Discord bot.** Send it `!match` to start a run. It sends you the list, then offers
+skills each job asks for that aren't on your resume. You pick one you really have, and it
+builds a resume for that job (the same example, redrawn):
 
 ![The bot's messages: the top 15 jobs, then a question about the first one with a button for each skill](automatch/project_files/docs/images/discord-bot.png)
 
-**The one change to your resume,** only for the Discord bot: type `<tag>,` between two
+**The one change to your resume:** type `<tag>,` between two
 skills in your skills section. The skill you pick goes there, in a new copy for each job:
 
 ![A made-up business resume with its skills section enlarged: "Microsoft Excel, <tag>, Google Sheets"](automatch/project_files/docs/images/resume-tag.png)
@@ -72,12 +93,16 @@ any time with `!config` (made-up skills here):
 
 ![The Config page: a made-up person's stored skills, each with a Remove button, and a box to add one](automatch/project_files/docs/images/stored-skills.png)
 
-**A bridge list**, here one for kitchen jobs. It comes after your main list, with one
+**A bridge list in Discord,** here one for kitchen jobs. It comes after your main list, with one
 resume for all of it:
 
 ![A bridge list called kitchen: six jobs with pay and health coverage, and the resume to apply with](automatch/project_files/docs/images/bridge-list.png)
 
+---
+
 ## Smaller features
+
+**In both versions:**
 
 - **Degree match:** jobs that list your degree move up. Name similar-sounding degrees you
   don't want, and those jobs move down.
@@ -89,6 +114,9 @@ resume for all of it:
 - **Wild card:** one extra job each run that you would normally miss.
 - **No repeats:** a job that was on your list stays hidden for 45 days.
 - **Health coverage:** a bridge list can show whether a job offers it.
+
+**Only in Full:**
+
 - **PDF copies:** the bot makes a PDF of every resume it builds.
 - **Application notes:** the bot can write a short note for each Work at a Startup job.
 - **Review:** grade jobs in Discord, and see how well the scores match your taste.
