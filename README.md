@@ -13,11 +13,12 @@ results in your browser.
 
 ## One download, two versions
 
-Both are in the same download. The setup asks which one you want, and you can switch
-later by opening the setup again.
+Both are free and in the same download. The setup asks which one you want, and you can
+switch later by opening the setup again.
 
 | | Simple (less setup) | Full (more setup) |
 |---|:---:|:---:|
+| Price | **free** | **free** |
 | Your best jobs, ranked | opens in your browser | sent to your Discord |
 | Your own questions and bridge lists | ✓ | ✓ |
 | A resume for each job, with a skill it asks for | | ✓ |
