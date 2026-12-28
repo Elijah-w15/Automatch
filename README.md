@@ -60,13 +60,12 @@ Interview odds is there from the start. The rest can be anything you can describ
 ![The setup window: a made-up person's own questions, like "Would this job keep my ADHD brain interested?", with a description for each score from 0 to 1](automatch/project_files/docs/images/setup.png)
 
 **The result.** Your best matches, ranked, each with a link to apply and a column for
-every question you wrote. These are real scores of real postings, for a made-up person.
-Company names are changed, long titles are shorter, and missing salaries and levels are
-filled in; in yours, a dash means the posting didn't say. The score here is the average
-of the last four columns. You can make a question count more, and boosts you set, like
-for your level, are added to it:
+every question you wrote. The score here is the average of the last four columns. You can
+make a question count more, and boosts you set, like for your level, are added to it:
 
 ![The job list: 15 ranked jobs with their score, company, place, level, salary, and how each did on interview odds, ADHD friendly and low stress](automatch/project_files/docs/images/job-list.png)
+
+> <sub>These are real scores of real postings, for a made-up person. Company names are changed, long titles are shorter, and missing salaries and levels are filled in; in yours, a dash means the posting didn't say.</sub>
 
 **Bridge lists (in both versions):** next to your main list you can have extra ones, each with its
 own searches and its own questions. A job to pay the bills while you look, or
