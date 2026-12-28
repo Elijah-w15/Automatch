@@ -636,8 +636,12 @@ check("!edit asks for the page and says the window is open",
       waits == ["search"] and "open on your computer" in said[0])
 answered = False
 asyncio.run(bot.open_setup(send, "edit"))
-check("...or how to open it by hand", "start.py --setup" in said[1]
-      and not paths.OPEN_SETUP.exists())
+check("...or that its terminal was closed, and what to do", "start automatch again" in said[1]
+      and "`!edit`" in said[1] and not paths.OPEN_SETUP.exists())
+before = len(waits)
+asyncio.run(bot.open_setup(send, "search", True))
+check("...and not during a run", "a run is going" in said[2] and "`!search`" in said[2]
+      and len(waits) == before and not paths.OPEN_SETUP.exists())
 
 # a dead site login: repaired on your computer first, you are only asked when that fails
 class Chat:

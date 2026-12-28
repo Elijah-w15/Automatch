@@ -728,9 +728,15 @@ HELP = ("**commands**\n"
         "`python3 edit.py`: change the same things in the terminal")
 
 
-async def open_setup(send, page: str) -> None:
+async def open_setup(send, page: str, running: bool = False) -> None:
     """`!edit`: the setup window, on the computer. Docker can't open one, so this
-    leaves a file for start.py, which can. The window takes the file away."""
+    leaves a file for start.py, which can. The window takes the file away. Not
+    during a run."""
+    if running:
+        await send("⏳ a run is going, so the setup can't be opened right now. `!now` "
+                   "shows how far it is, `!pause` stops it. when it's over, send "
+                   f"`!{page}` again")
+        return
     paths.OPEN_SETUP.write_text(page)
     for _ in range(24):
         await asyncio.sleep(0.5)
@@ -740,9 +746,11 @@ async def open_setup(send, page: str) -> None:
                        "`!scrape`")
             return
     paths.OPEN_SETUP.unlink(missing_ok=True)
-    await send("couldn't open the setup window on your computer. in the project folder, "
-               "run `python3 start.py --setup` for the window, or `python3 edit.py` to "
-               "change things in the terminal")
+    await send("couldn't open the setup window. the terminal automatch was started in "
+               "was probably closed, and only that one can open windows on your computer. "
+               f"start automatch again and keep its terminal open, then send `!{page}`. "
+               "if that terminal is still open, run `python3 edit.py` in the project "
+               "folder to change things there")
 
 
 async def fix_logins(how: str, wait: int) -> bool:
@@ -1420,7 +1428,8 @@ def run(cfg: dict, vectors: dict) -> None:
             await _send(msg.channel, HELP)
         elif low.split(" ")[0] in ("!edit", "!setup", "!metric", "!metrics",
                                    "!search", "!resume", "!discord", "!config"):
-            await open_setup(msg.channel.send, low.split(" ")[0].strip("!"))
+            await open_setup(msg.channel.send, low.split(" ")[0].strip("!"),
+                             busy["on"])
         elif low == "!tag" or low.startswith("!tag "):
             await do_tag(msg.channel, text[4:].strip())
 
