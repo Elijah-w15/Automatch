@@ -1009,6 +1009,7 @@ def run(cfg: dict, vectors: dict) -> None:
         runs the same loop against its OWN approved list, into its own folders.
         False when it timed out (progress saved, !build resumes)."""
         tmpl = tailor.template()
+        listed = tailor.listed_skills(tmpl)
         choices = _choices()
         asked = 0
         alist = lanes.approved_path(lane)
@@ -1087,7 +1088,10 @@ def run(cfg: dict, vectors: dict) -> None:
                 auto = None     # on the approved list from before the cap
                                 # tightened; the ask/fuzzy paths already check
                                 # width, so this was the last route that bypassed
-            cands = [c for c in cands if c.lower() not in approved]
+            # a repeat of a skill on the resume isn't worth asking about. One you
+            # approved yourself still counts (just above)
+            cands = [c for c in cands if c.lower() not in approved
+                     and not tailor.repeats(c, listed)]
             if auto:        # you already confirmed this skill once
                 await ch.send(head)
                 await finish(job, i, auto,
