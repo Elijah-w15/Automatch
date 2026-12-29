@@ -140,13 +140,12 @@ Setup asks for most of this, and you can change it later.
   - is at a startup
   - has keywords you picked
 - **Remove from search:** you can also remove jobs that have certain keywords in the job
-  title, company name or industry. Use companies, tasks, software, or anything else you
-  don't want to see.
+  title, company name or industry. Ex: Manager, Amazon, AWS, Defense
 
 **Bridge lists (in both versions):** next to your main list you can have extra ones, each with its
 own searches and its own questions. A job to pay the bills while you look, or
-another field you would also take. Each can have its own lowest pay, maximum distance
-and resume. Add as many as you like, or none.
+another field you would also take. It has its pay minimum, maximum distance, 
+if healthcare is offered (if listed) and resume. Add as many as you like, or none.
 
 **In both versions:**
 
