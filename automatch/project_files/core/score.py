@@ -25,10 +25,10 @@ from .paths import read_jsonl
 from .scrape import (dedupe_key, desc_fingerprint, excluded, not_salaried, too_old,
                      under_floor, word_match)
 from .tailor import (approved_raw as _approved_raw, fits_tag, format_tag,
-                     on_resume)
+                     listed_skills, on_resume, repeats as _repeats)
 from .text import clean_text, cut_words, strip_contact, unescape
 
-EMBED_MAX = 6000     # nomic 500s above ~8k chars
+EMBED_MAX = 6000     # nomic 500s above ~8k chars; embed() cuts dense text further
 DESC_MAX = 12000
 
 # Config-backed knobs (config.yaml; see core/settings.py for why these and not
@@ -174,7 +174,19 @@ def gpu_status(host: str, model: str) -> str:
 
 
 def embed(host: str, model: str, text: str) -> list[float]:
-    data = _post(host, "/api/embeddings", {"model": model, "prompt": text[:EMBED_MAX]})
+    text = text[:EMBED_MAX]
+    while True:
+        try:
+            data = _post(host, "/api/embeddings", {"model": model, "prompt": text})
+            break
+        except requests.HTTPError as e:
+            # codes, links and tables take more tokens per letter, so a posting
+            # under EMBED_MAX can still be too long: keep the start of it rather
+            # than lose the job. Any other error is a real one
+            why = e.response.text if e.response is not None else ""
+            if len(text) < 1000 or not re.search(r"(?i)exceeds|too (large|long)", why):
+                raise
+            text = text[:len(text) * 3 // 4]
     emb = data.get("embedding") or []
     if not emb:
         raise RuntimeError("empty embedding from ollama")
@@ -765,8 +777,9 @@ REFUSALISH = re.compile(r"(?i)\b(i cannot|i can't|i am unable|i'm sorry|"
 # (LLM candidates here AND approved skills added via !tag) enforces the same limit.
 
 
-def filter_candidates(raw, resume: str, approved: set) -> list[str]:
-    """Keep up to max_candidates() clean, NEW keyword suggestions."""
+def filter_candidates(raw, resume: str, approved: set, listed=()) -> list[str]:
+    """Keep up to max_candidates() clean, NEW keyword suggestions. `listed`: the
+    resume's own skills (tailor.listed_skills), which a new one must not repeat."""
     if not isinstance(raw, list):   # a stray string would iterate per-char
         return []
     out = []
@@ -777,6 +790,7 @@ def filter_candidates(raw, resume: str, approved: set) -> list[str]:
         if (c and fits_tag(c) and not REFUSALISH.search(c)
                 and c.lower() not in approved
                 and not on_resume(c, resume)
+                and not _repeats(c, listed)
                 and c.lower() not in (x.lower() for x in out)):
             # stored in the resume's Title Case (tailor.format_tag), so the
             # Discord button reads exactly as the skills line will
@@ -944,6 +958,7 @@ def run(cfg: dict, vectors: dict, should_cancel=None, announce=None) -> int:
         print(f"  {too_senior} not judged: title above score.skip_title_levels",
               flush=True)
     # each builder lane suggests skills against its OWN approved list
+    listed = listed_skills()
     lane_approved = {ln.name: _approved_raw(lanes.approved_path(ln.name))
                      for ln in lns}
 
@@ -1079,7 +1094,7 @@ def run(cfg: dict, vectors: dict, should_cancel=None, announce=None) -> int:
                 # avoid questions answered yes; rank.py drops the job for any
                 **({"avoid": avoided} if avoid else {}),
                 "keywords": filter_candidates(judged.get("keyword_candidates"),
-                                              resume, approved),
+                                              resume, approved, listed),
                 # an ALREADY-confirmed skill this job wants -> the bot
                 # auto-applies it without asking (candidates exclude approved
                 # skills by design, so this is recorded separately). One already
