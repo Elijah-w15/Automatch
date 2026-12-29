@@ -115,6 +115,30 @@ cook = next(r for r in kitchen if r["title"] == "Prep Cook")
 check("health coverage is read from the posting", cook["healthcare"] == "yes")
 check("...and is 'not listed' when it isn't", next(
     r for r in kitchen if r["title"] == "Sous Chef")["healthcare"] == "not listed")
+for want, lines in {
+        "no": ("We do not offer health insurance.", "We do not offer healthcare",
+               "We don\u2019t currently offer medical, dental, or vision insurance.",
+               "We do **not** offer health benefits.", "Health insurance: No",
+               "Medical, dental and vision insurance are not offered.",
+               "No PTO, health insurance, or 401(k).", "W2 contract, no Benefits.",
+               "This role is not eligible for health insurance.",
+               "Benefits Eligible: No", "This position is not benefits eligible."),
+        "yes": ("Benefits including but not limited to medical, dental, and vision.",
+                "Health coverage at no cost to you.",
+                "No experience required, health insurance provided.",
+                "We do not offer visa sponsorship, but we offer health insurance.",
+                "Health insurance is not available until day 90.",
+                "No health insurance premiums for employees.",
+                "You won't have to worry about health insurance.",
+                "Medical and dental insurance. Relocation is not provided.",
+                "* Health insurance\n* No weekends",
+                "Interns are not eligible for benefits. Staff get health insurance."),
+        "not listed": ("The pay range does not include equity or benefits.",
+                       "Relocation benefits are not provided.",
+                       "No healthcare experience required.")}.items():
+    wrong = [x for x in lines if rank.healthcare({"title": "Cook", "description": x}) != want]
+    check(f"health coverage: '{want}' is read from the whole sentence {wrong or ''}".strip(),
+          not wrong)
 check("pay is shown in the posting's own unit", cook["pay"] == "$18–$20/hr")
 page = paths.MATCHES_HTML.read_text()
 check("every list is on the page", all(

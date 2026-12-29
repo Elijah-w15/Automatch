@@ -132,16 +132,75 @@ _HC_YES = re.compile(
     r"\bmedical,\s*dental\b|\bbenefits\s+(package\s+)?includ\w*\s+(health|"
     r"medical)")
 _HC_NO = re.compile(r"(?i)\b1099\b|independent contractor|\bfreelanc\w*|"
-                    r"\bno benefits\b|not eligible for benefits")
+                    r"\bbenefits?([- ]eligible)?\s*[:?]\s*(none|n/a|no)\b(?=\s*([.,;|)\n]|$))|"
+                    r"\b(not |non-?)benefit(s|ed)?\b(?=[- ](eligible|position|role|job))")
+# also counts when a posting says it does NOT offer it, never as a yes
+_HC_ANY = re.compile(r"(?i)(?<!relocation )(?<!commuter )(?<!travel )(?<!housing )"
+                     r"(?<!retirement )\bbenefits\b|\bhealth\s?care\b"
+                     r"(?=\s*([.,;:!?)/\n]|$|(or|and|nor|at|for|to|is|are)\b))")
+# where one statement ends and the next begins
+_CLAUSE = re.compile(r"(?i)[;!?\n]|\.(?=\s|$)|\b(but|however|although|though|"
+                     r"except|besides|other than)\b")
+# a word that shows the "not" belongs to something else: "we do not offer visa
+# sponsorship and provide health insurance", "relocation benefits are not offered"
+_OTHER = (r"(?!\b(we|get|offers?|provides?|provided|includes?|receives?|visas?|"
+          r"sponsorship|relocation|housing|travel|remote|telework|commuter|"
+          r"certain|some|all|full[- ]?time)\b)")
+_SOON = r"((currently|yet|presently|generally|typically|at this time|be|being)\s+){0,3}"
+_NOT_BEFORE = re.compile(
+    r"(?i)(\b(not|cannot|never|no longer|unable to)|n['’]t)\s+" + _SOON +
+    r"(offer|provid|sponsor|receiv|eligible|entitled|qualif|have\b(?!\s+to\b)|"
+    r"come with|(?P<incl>inclu))\w*(" + _OTHER + r".){0,90}$")
+_NO_BEFORE = re.compile(
+    r"(?i)\b(no|without|nor|neither)\s+((company|employer|group|paid|sponsored|"
+    r"provided|pto|time|off|sick|leave|days?|vacation|holidays?|401k|retirement|"
+    r"health|medical|dental|vision|life|insurance|benefits?|coverage|any|other|"
+    r"such as|like|including|or|and)\b[\s,/&-]*)*$")
+_NOT_AFTER = re.compile(
+    r"(?i)^((" + _OTHER + r".){0,80}?(\b(not|never|no longer)|n['’]t)\s+" + _SOON +
+    r"(offer|provid|includ|availab)|(" + _OTHER + r".){0,40}?\bunavailable\b|"
+    r"\s*[:=?|–-]+\s*(none\b|n/a\b|no\s*([,|)]|$)))")
+_PAY_WORDS = re.compile(r"(?i)\$|\b(salar\w*|range|pay|wages?|rates?|compensation)\b")
+_JOB_WORDS = re.compile(r"(?i)\b(we|position|role|job|contract|assignment|internship)\b")
+# "interns are not eligible" leaves out some people, maybe not you
+_SOME_PEOPLE = re.compile(
+    r"(?i)\b(interns|students|contractors|temps|(part[- ]time|fixed[- ]term|"
+    r"temporary|seasonal|union|contract)\s+(employees|candidates|staff|workers|"
+    r"associates|hires|team members|positions|roles))\b")
+# "no health insurance premiums" and "not until day 90" are both good news
+_STILL_YES = re.compile(r"(?i)^\s*(premiums?|costs?|deductibles?|waiting)\b|"
+                        r"\b(until|till|before|first \w+ (days|months))\b")
+
+
+def _coverage(text: str, m: re.Match) -> str:
+    """What the words around one mention of coverage say about it: 'yes', 'no',
+    or '' when it is only denied to some people."""
+    before = text[max(0, m.start() - 200):m.start()]
+    before = before[max((c.end() for c in _CLAUSE.finditer(before)), default=0):]
+    after = _CLAUSE.split(text[m.end():m.end() + 200], maxsplit=1)[0]
+    if _STILL_YES.search(after):
+        return "yes"
+    if not (_NO_BEFORE.search(before) or _NOT_AFTER.search(after)):
+        no = _NOT_BEFORE.search(before)
+        if not no or re.search(r"(?i)\bif\b", before[:no.start()]):
+            return "yes"
+        # "the pay range does not include benefits" says nothing about coverage
+        if no["incl"] and (_PAY_WORDS.search(before) or not _JOB_WORDS.search(before)):
+            return "yes"
+    return "" if _SOME_PEOPLE.search(before + m.group() + after) else "no"
 
 
 def healthcare(job: dict) -> str:
     """'yes', 'no' or 'not listed', from the posting text by keyword (not
-    the AI: a keyword cannot invent coverage the posting never mentions)."""
-    text = f"{job.get('title') or ''} {job.get('description') or ''}"
-    if _HC_YES.search(text):
+    the AI: a keyword cannot invent coverage the posting never mentions).
+    A mention only counts as a yes when the words around it don't deny it."""
+    text = plain_401k(re.sub(r"[*_]+", "", unescape(
+        f"{job.get('title') or ''}\n{job.get('description') or ''}")))
+    said = {_coverage(text, m) for m in _HC_YES.finditer(text)}
+    if "yes" in said:
         return "yes"
-    if _HC_NO.search(text):
+    if "no" in said or _HC_NO.search(text) or any(
+            _coverage(text, m) == "no" for m in _HC_ANY.finditer(text)):
         return "no"
     return "not listed"
 
