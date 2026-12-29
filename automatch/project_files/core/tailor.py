@@ -27,7 +27,7 @@ import zipfile
 from xml.sax.saxutils import escape
 
 from . import paths, settings
-from .text import strip_marker
+from .text import singular, strip_marker
 
 MARKER = "<tag>"
 XML_MARKER = "&lt;tag&gt;"          # how <tag> appears inside docx XML
@@ -182,6 +182,48 @@ def on_resume(kw: str, text: str) -> bool:
     (THE canonical copy; score.py imports it too.)"""
     return re.search(rf"(?i)(?<![A-Za-z0-9]){re.escape(kw.strip())}"
                      rf"(?![A-Za-z0-9])", text) is not None
+
+
+def listed_skills(text: str | None = None) -> list[str]:
+    """The skills your resume already lists, one by one: what stands between the
+    commas around <tag>, on its line and on the lines right above and below it
+    ("Languages: Python, SQL"). [] without a resume template."""
+    if text is None:
+        text = (paths.RESUME_TEMPLATE.read_text(encoding="utf-8")
+                if paths.RESUME_TEMPLATE.exists() else "")
+    lines = text.splitlines()
+    at = next((i for i, l in enumerate(lines) if MARKER in l), None)
+    if at is None:
+        return []
+    first = last = at
+    while first and "," in lines[first - 1]:
+        first -= 1
+    while last + 1 < len(lines) and "," in lines[last + 1]:
+        last += 1
+    out = []
+    for line in lines[first:last + 1]:
+        line = re.sub(r"^[^,:]*:", "", line)            # "Technical Skills:"
+        for item in re.split(r"[,;|()•]", line):        # "LLM Pipelines (Ollama)"
+            item = re.sub(r"(?i)^\s*and\s+|\.\s*$", "", item).strip()
+            if item and item != MARKER and len(item.split()) <= 4:
+                out.append(item)                        # longer = a sentence
+    return out
+
+
+def repeats(kw: str, listed: list) -> bool:
+    """Whether a skill says again what the resume lists: "SQL Reporting" next to
+    SQL, "LLMs" next to LLM Pipelines. One that ENDS in a listed skill is a kind of
+    its own and stays: "Embedded Linux" next to Linux."""
+    def plain(s: str) -> str:
+        return re.sub(r"[\s-]+", " ", singular(s)).strip()
+    end, new = r"(?![a-z0-9+#&])", plain(kw)
+    for old in map(plain, listed):
+        # one or two letters (C, R, Go, AI) begin too many other names
+        if new == old or len(old) > 2 and re.match(re.escape(old) + end, new) \
+                or len(new) > 2 and re.search(
+                    r"(?<![a-z0-9+#&])" + re.escape(new) + end, old):
+            return True
+    return False
 
 
 # words too generic to signal that a posting "wants" a multi-word skill
