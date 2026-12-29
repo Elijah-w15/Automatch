@@ -12,10 +12,11 @@ root = sample.setup()
 
 import jobspy  # noqa: E402
 import pandas as pd  # noqa: E402
+import requests  # noqa: E402
 import yaml  # noqa: E402
 from bs4 import BeautifulSoup  # noqa: E402
 from core import (geo, lanes, main, outreach, paths, pipeline,  # noqa: E402
-                  profile, progress, rank, score, settings, scrape)
+                  profile, progress, rank, score, settings, scrape, tailor)
 from core.sources import builtin, linkedin  # noqa: E402
 from core.sources.common import us_state  # noqa: E402
 
@@ -139,6 +140,50 @@ for want, lines in {
     wrong = [x for x in lines if rank.healthcare({"title": "Cook", "description": x}) != want]
     check(f"health coverage: '{want}' is read from the whole sentence {wrong or ''}".strip(),
           not wrong)
+listed = tailor.listed_skills(
+    "Worked at a bakery, for two years, on the early shift\n\n"
+    "Languages: Python, SQL, C\nTools: Excel, <tag>, LLM Pipelines (Ollama), and Git.\n\n"
+    "Hobbies: chess, hiking")
+check("the skills your resume lists are read around <tag>", listed == [
+    "Python", "SQL", "C", "Excel", "LLM Pipelines", "Ollama", "Git"])
+check("a skill that repeats one on the resume is spotted", all(
+    tailor.repeats(x, listed) for x in ("SQL Reporting", "sql queries", "Python-Based Tools",
+                                        "Excel Dashboards", "LLMs", "Git", "Ollama")))
+check("...and a different one isn't", not any(
+    tailor.repeats(x, listed) for x in ("Embedded Python", "Azure SQL", "NoSQL", "C++",
+                                        "CAD", "GitHub Actions", "Reporting")))
+check("the skills offered leave repeats out, and the next one takes the place",
+      score.filter_candidates(["SQL Reporting", "Welding", "Excel Macros", "Forklift"],
+                              "", set(), listed) == ["Welding", "Forklift"])
+check("no resume template: nothing is listed", tailor.listed_skills("SKILLS: Excel, SQL") == [])
+
+
+def dense(why, most=3000):
+    """An Ollama that takes `most` letters; what it was sent, and what came of it."""
+    sent, real = [], score._post
+
+    def post(host, path, payload, kind="judge"):
+        sent.append(len(payload["prompt"]))
+        if sent[-1] <= most:
+            return {"embedding": [1.0]}
+        r = requests.Response()
+        r.status_code, r._content = 500, why.encode()
+        raise requests.HTTPError("500", response=r)
+    score._post = post
+    try:
+        return sent, score.embed("", "", "x" * 9000)
+    except requests.HTTPError:
+        return sent, None
+    finally:
+        score._post = real
+
+
+for why in ("the input length exceeds the context length",
+            "input (2329 tokens) is too large to process"):
+    check(f"a posting too long for the resume match is cut, not lost: {why}",
+          dense(why) == ([6000, 4500, 3375, 2531], [1.0]))
+check("...but any other error is still one", dense("model crashed") == ([6000], None))
+check("...and it doesn't go on for ever", dense("exceeds", 0)[1] is None)
 check("pay is shown in the posting's own unit", cook["pay"] == "$18–$20/hr")
 page = paths.MATCHES_HTML.read_text()
 check("every list is on the page", all(
